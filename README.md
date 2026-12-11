@@ -1,4 +1,4 @@
-# The Malfatti problem for four discs, solved in Lean
+# Malfatti problem: 4 discs in Lean
 
 *Bence Hervay*
 
