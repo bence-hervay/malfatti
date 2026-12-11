@@ -1,7 +1,7 @@
 [project]
 name = "malfatti"
 version = "0.1.0"
-description = "Discs in a triangle: greedy packings, Malfatti circles and contact graphs, the numerical companion of a Lean proof of Melissen's conjecture for n <= 4"
+description = "Discs in a triangle: greedy packings, Malfatti circles and contact graphs, the numerical companion of a Lean solution of the Malfatti problem for n <= 4 discs"
 readme = "README.md"
 authors = [{ name = "Bence Hervay" }]
 license = "Apache-2.0"

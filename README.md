@@ -1,4 +1,4 @@
-# Melissen's conjecture for four discs, proved in Lean
+# The Malfatti problem for four discs, solved in Lean
 
 *Bence Hervay*
 
@@ -223,8 +223,7 @@ audit it.
 
 The starting point was my numerical toolkit: the parametrisation, the contact graphs and the sweeps
 that showed where each arrangement is optimal. The Lean proof (about 22,000 lines in 130 files) and
-the Python in this repository were written by AI agents (Claude, in Claude Code), many of them working
-in parallel under my direction, on 10 and 11 December 2026.
+the Python in this repository were written by AI.
 
 ## Reproducing
 

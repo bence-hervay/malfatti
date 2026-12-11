@@ -8,7 +8,7 @@ Corner chains
     so the j-th disc has radius t_X^(2j) and area t_X^(4j). It is the image of the incircle under
     the homothety at V_X with ratio t_X^(2j), so its centre is (1 - t_X^(2j)) V_X.
 
-Optimum for n <= 4 (Melissen's conjecture, proved in Lean for n <= 4)
+Optimum for n <= 4 (the Malfatti problem, solved in Lean for n <= 4)
     Incircle + the n - 1 largest of {t_X^(4j) : X = alpha, beta, gamma, j >= 1}:
     area 1 + (sum of the n - 1 largest t_X^(4j)) = Lean's `greedyArea T n`.
 

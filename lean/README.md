@@ -1,6 +1,6 @@
 # The Lean proof
 
-This directory is a Lean 4 project (Lean `v4.34.1`, Mathlib `v4.34.1`) that proves Melissen's conjecture
+This directory is a Lean 4 project (Lean `v4.34.1`, Mathlib `v4.34.1`) that solves the Malfatti problem
 for one to four discs: in every triangle, no `n ≤ 4` non-overlapping discs have a larger total area than
 the greedy packing. More precisely, the Lean theorems bound the area by the best corner-chain packing. That
 this packing is the greedy packing for `n ≤ 4` is a short argument on paper, checked numerically and not
