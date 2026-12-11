@@ -281,7 +281,7 @@ def encode_video(master: Path, out: Path):
 def encode_gif(master: Path, out: Path, tmp: Path):
     """GIF with one palette for the whole loop, no dithering (flat colours), looping forever."""
     pal = tmp / "palette.png"
-    run([ffmpeg(), "-y", "-loglevel", "error", "-i", str(master), "-vf", "palettegen=max_colors=128:stats_mode=full",
+    run([ffmpeg(), "-y", "-loglevel", "error", "-i", str(master), "-vf", "palettegen=max_colors=256:stats_mode=full",
          str(pal)])
     run([ffmpeg(), "-y", "-loglevel", "error", "-i", str(master), "-i", str(pal), "-lavfi",
          "paletteuse=dither=none:diff_mode=rectangle", "-loop", "0", str(out.with_suffix(".gif"))])

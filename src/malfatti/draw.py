@@ -79,6 +79,46 @@ def save(fig: Figure, path):
     return path
 
 
+def disc_levels(centres, radii, rel_tol=1e-6):
+    """Each disc's level, for its colour: the larger of
+      - its generation: 0 if it touches no larger disc, else one more than the highest generation among
+        the larger discs it touches (as the greedy placement fills regions: the incircle 0, a corner
+        chain's j-th disc j, a gap disc one more than the deeper of its two neighbours), and
+      - its distance in contacts from the largest disc (or discs, if several are equally large; a disc
+        that cannot be reached that way counts as 1),
+    so a disc wedged against smaller ones is not taken for a first one. Equal discs that are placed
+    alike share a level."""
+    C = np.asarray(centres, dtype=float).reshape(-1, 2)
+    r = np.asarray(radii, dtype=float).reshape(-1)
+    n = len(r)
+    touch = [[j for j in range(n) if j != i and np.hypot(*(C[i] - C[j])) <= (r[i] + r[j]) * (1 + rel_tol)]
+             for i in range(n)]
+    gen = np.zeros(n, dtype=int)
+    for i in np.argsort(-r, kind="stable"):
+        larger = [j for j in touch[i] if r[j] > r[i] * (1 + rel_tol)]
+        gen[i] = 1 + max(gen[j] for j in larger) if larger else 0
+    dist = np.full(n, -1)
+    queue = [i for i in range(n) if r[i] >= r.max() / (1 + rel_tol)] if n else []
+    for i in queue:
+        dist[i] = 0
+    for i in queue:
+        for j in touch[i]:
+            if dist[j] < 0:
+                dist[j] = dist[i] + 1
+                queue.append(j)
+    dist[dist < 0] = 1
+    return np.maximum(gen, dist)
+
+
+def level_colour(k):
+    """The colour of a disc of level k (the last one for every deeper level)."""
+    return style.DISC_LEVELS[min(k, len(style.DISC_LEVELS) - 1)]
+
+
+def disc_colours(centres, radii):
+    return [level_colour(k) for k in disc_levels(centres, radii)]
+
+
 class Panel:
     """An axes on the pixel box (x, y, w, h) of `fig` (y measured from the top), showing the
     rectangle `view` = (xmin, xmax, ymin, ymax) of the plane at equal scale, centred, with a margin
@@ -109,12 +149,16 @@ class Panel:
                                   linewidth=self.px(width), joinstyle=join, zorder=z, antialiased=True,
                                   clip_on=False))
 
-    def discs(self, centres, radii, colour=style.DISC, z=style.Z_DISCS):
-        """Filled discs without outline; discs below style.MIN_DISC_RADIUS actual pixels are skipped."""
-        patches = [Circle(tuple(c), r) for c, r in zip(np.asarray(centres).reshape(-1, 2), radii)
-                   if r * self.scale >= style.MIN_DISC_RADIUS]
-        self.ax.add_collection(PatchCollection(patches, facecolor=colour, edgecolor="none", linewidth=0,
-                                               antialiased=True, zorder=z, clip_on=False))
+    def discs(self, centres, radii, colour=None, z=style.Z_DISCS):
+        """Filled discs without outline, each in its level's colour (`disc_colours`) unless `colour` is
+        given; discs below style.MIN_DISC_RADIUS actual pixels are skipped."""
+        centres = np.asarray(centres, dtype=float).reshape(-1, 2)
+        radii = np.asarray(radii, dtype=float).reshape(-1)
+        colours = disc_colours(centres, radii) if colour is None else [colour] * len(radii)
+        keep = [i for i, r in enumerate(radii) if r * self.scale >= style.MIN_DISC_RADIUS]
+        self.ax.add_collection(PatchCollection([Circle(tuple(centres[i]), radii[i]) for i in keep],
+                                               facecolor=[colours[i] for i in keep], edgecolor="none",
+                                               linewidth=0, antialiased=True, zorder=z, clip_on=False))
 
     def segments(self, segs, colour=style.CONTACT_LINE, width=style.CONTACT_LINE_WIDTH, z=style.Z_CONTACT_LINES):
         """Line segments [(p, q), ...] with round caps; `width` in style units, one value or one per
@@ -179,16 +223,20 @@ class Panel:
         self.segments(segs, width=widths)
         self.dots(pts, radius=sizes)
 
-    def contact_graph(self, edges, pos):
+    def contact_graph(self, edges, pos, levels=None):
         """An abstract contact graph with its vertices at `pos` (see `graph_layout`): the outer triangle
-        of side nodes (its edges are the corners), the contacts `edges` as edges, the nodes on top."""
+        of side nodes (its edges are the corners), the contacts `edges` as edges, the nodes on top, a
+        disc's node in its level's colour if `levels` (from `disc_levels`) is given."""
         self.segments([(pos[s], pos[t]) for s, t in ((0, 1), (1, 2), (0, 2))], colour=style.GRAPH_CORNER_EDGE,
                       width=style.GRAPH_CORNER_EDGE_WIDTH, z=style.Z_DISCS)
         self.segments([(pos[u], pos[v]) for u, v in edges], colour=style.GRAPH_CONTACT_EDGE,
                       width=style.GRAPH_EDGE_WIDTH, z=style.Z_TRIANGLE)
         r = self.px(style.GRAPH_NODE_RADIUS) / self.scale
         self.discs(pos[:3], np.full(3, r), colour=style.GRAPH_SIDE_NODE, z=style.Z_CONTACT_POINTS)
-        self.discs(pos[3:], np.full(len(pos) - 3, r), colour=style.GRAPH_DISC_NODE, z=style.Z_CONTACT_POINTS)
+        nodes = pos[3:]
+        colours = [style.GRAPH_DISC_NODE] * len(nodes) if levels is None else [level_colour(k) for k in levels]
+        for c, col in zip(nodes, colours):
+            self.discs([c], [r], colour=col, z=style.Z_CONTACT_POINTS)
 
 
 def triangle_view(T: Triangle):

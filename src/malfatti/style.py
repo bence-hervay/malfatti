@@ -15,7 +15,13 @@ Conventions shared by all pictures
 
 BACKGROUND = "#000000"
 TRIANGLE = "#FFFFFF"            # triangle outlines
-DISC = "#0000FF"                # disc fill
+DISC_LEVELS = (                 # disc fill by level (draw.disc_levels): the incircle 0, a corner chain's j-th
+    "#2B7FFF",                  # disc j, a gap disc one more than the deeper of its two neighbours; deeper
+    "#8E51FF",                  # ones take the last. Tailwind's blue-500, violet-500, fuchsia-500, pink-400:
+    "#E12AFB",                  # each at least 4.7:1 against the black background, neighbours clearly apart,
+    "#FB64B6",                  # all away from the green contact lines and red contact points
+)
+DISC = DISC_LEVELS[0]           # one colour for every disc, where no levels are given (GRAPH_DISC_NODE)
 CONTACT_POINT = "#FF0000"       # contact points
 CONTACT_LINE = "#00FF00"        # from a disc centre to its contact points
 LABEL = "#FFFFFF"               # the few text labels (notation figure, shape-space corners)
@@ -64,7 +70,7 @@ Z_TEXT = 6
 # --------------------------------------------------------------------------- contact graph (figures/contact-graph-example.png)
 
 GRAPH_SIDE_NODE = "#FFFFFF"     # the three sides
-GRAPH_DISC_NODE = DISC          # the discs
+GRAPH_DISC_NODE = DISC          # the discs, if contact_graph gets no levels (the example figure gives them)
 GRAPH_CONTACT_EDGE = CONTACT_LINE
 GRAPH_CORNER_EDGE = TRIANGLE    # the outer triangle (the corners, where two sides meet)
 GRAPH_NODE_RADIUS = 24.0        # px per 1000 px

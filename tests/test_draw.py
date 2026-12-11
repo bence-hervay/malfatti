@@ -3,7 +3,7 @@ import math
 import numpy as np
 from PIL import Image
 
-from malfatti import Triangle, contact_classes, draw, optimum, style
+from malfatti import Triangle, contact_classes, draw, greedy, malfatti_packing, optimum, style
 from malfatti.draw import Panel, ShapeRaster, display_frame, display_vertices
 
 
@@ -46,7 +46,7 @@ def test_figure_pixel_size(tmp_path):
 
 def test_outline_on_top_of_discs():
     """Where the incircle touches a side, the pixel at the contact point shows the white outline, not
-    the blue disc; the contact point and line of `contacts` are drawn above the outline."""
+    the disc; the contact point and line of `contacts` are drawn above the outline."""
     T = Triangle.equilateral()
     W, H = 400, 360
     fig = draw.figure(W, H)
@@ -76,3 +76,20 @@ def test_graph_layout():
             assert np.allclose(pos[v], pos[list(nb[v])].mean(0))
         bary = np.linalg.solve(np.vstack([pos[:3].T, np.ones(3)]), np.vstack([pos[3:].T, np.ones(g.n)]))
         assert (bary > 0).all()
+
+
+def test_disc_levels():
+    """The level of a disc (its colour): the incircle 0, the j-th disc of a corner chain j, a gap disc
+    one more than the deeper of its two neighbours, equal discs placed alike the same level."""
+    T = Triangle.equilateral()
+    assert list(draw.disc_levels(*_cr(optimum(T, 4)))) == [0, 1, 1, 1]
+    assert list(draw.disc_levels(*_cr(greedy(T, 5)))) == [0, 1, 1, 1, 2]           # the fifth is a gap disc
+    assert list(draw.disc_levels(*_cr(malfatti_packing(T)))) == [0, 0, 0]
+    sharp = Triangle.from_angles(0.3, (math.pi - 0.3) / 2)
+    assert list(draw.disc_levels(*_cr(optimum(sharp, 4)))) == [0, 1, 2, 3]         # a chain of three
+    assert draw.level_colour(9) == style.DISC_LEVELS[-1]
+
+
+def _cr(P):
+    return P.centres, P.radii
+

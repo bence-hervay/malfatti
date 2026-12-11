@@ -100,6 +100,9 @@ This one does all of that:
 | :-: | :-: |
 | corner chains: radii 1, t², t⁴, … | with the gap discs t²/(1 + t)² |
 
+The colours mark how deep a disc sits: the incircle blue, then violet, fuchsia and pink down a corner
+chain; a gap disc is one level deeper than the deeper of its two neighbours.
+
 For up to four discs the greedy placement only takes corner-chain discs, so its area is π(1 + the
 sum of the n − 1 largest of the numbers t<sup>4j</sup>) for the three angles and j = 1, 2, 3: a polynomial in
 each region of the shape space.
@@ -256,7 +259,7 @@ files from their generators in `lean/generators/`.
 
 ```
 uv sync
-uv run pytest                                      # 51 tests, under a minute
+uv run pytest                                      # 52 tests, under a minute
 uv run python scripts/figures.py all               # figures/ and their numbers in data/, about 30 s
 uv run python scripts/animations.py all            # media/, about 6 minutes
 uv run python scripts/history.py                   # the Malfatti numbers above, data/history*.tsv

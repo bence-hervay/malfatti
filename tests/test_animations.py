@@ -70,5 +70,6 @@ def test_frame_renders():
     img = scene.frame(0.3)
     assert img.shape == (160, 320, 3) and img.dtype == np.uint8
     right = img[:, 160:].astype(int)
-    blue = (right[..., 2] > 200) & (right[..., :2].max(-1) < 40)
-    assert blue.sum() > 100                                     # the discs
+    levels = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in style.DISC_LEVELS])
+    near = np.abs(right[..., None, :] - levels).max(-1).min(-1) < 30
+    assert near.sum() > 100                                     # the discs, in their level colours

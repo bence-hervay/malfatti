@@ -354,7 +354,7 @@ def fig_contact_graph_example(out: Path, data: Path):
     left = Panel(fig, (0, 0, widths[0], h), views[0], unit=style.EXAMPLE_UNIT)
     left.packing_in_triangle(P, contacts)
     right = Panel(fig, (widths[0] + gap, 0, widths[1], h), views[1], unit=style.EXAMPLE_UNIT)
-    right.contact_graph(edges, pos)
+    right.contact_graph(edges, pos, levels=draw.disc_levels(P.centres, P.radii))
     draw.save(fig, out / "contact-graph-example.png")
 
 
