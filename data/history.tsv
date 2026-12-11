@@ -1,0 +1,9 @@
+quantity	value	closed_form
+equilateral: Malfatti radius	0.633974596216	(3 - sqrt 3)/2
+equilateral: Malfatti area	1.205771365940	9 - 9 sqrt(3)/2
+equilateral: greedy area (n = 3)	1.222222222222	11/9
+equilateral: greedy/Malfatti	1.013643429216	(44 + 22 sqrt 3)/81
+equilateral: greedy/Malfatti - 1	1.364343%	
+equilateral: 1 - Malfatti/greedy	1.345979%	
+isosceles: apex angle below which the greedy puts both discs at the apex (deg)	37.487450	t_apex^2 = t_base
+isosceles, apex -> 0: greedy/Malfatti	2	3 / (3/2)

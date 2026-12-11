@@ -1,0 +1,4 @@
+boundary	max_distance_over_chord	max_distance_px_at_1024
+n=4: 1+1+1 | 2+1+0, t_C = t_A^2	0.002622	0.275
+n=4: 2+1+0 | 3+0+0, t_B = t_A^3	0.005664	2.579
+n=3: 1+1+0 | 2+0+0, t_B = t_A^2	0.004949	2.317

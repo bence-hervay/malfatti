@@ -1,0 +1,34 @@
+[project]
+name = "malfatti"
+version = "0.1.0"
+description = "Discs in a triangle: greedy packings, Malfatti circles and contact graphs, the numerical companion of a Lean proof of Melissen's conjecture for n <= 4"
+readme = "README.md"
+authors = [{ name = "Bence Hervay" }]
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "pillow>=10.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "networkx>=3.2"]   # networkx: independent checks in tests/test_graphs.py
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["lean"]       # the Lean certificate generators keep their own style
+
+[tool.ruff.lint.isort]
+known-local-folder = ["conftest"]       # the tests' shared helpers (tests/conftest.py), imported last
+
+[tool.ruff.lint.per-file-ignores]
+"src/malfatti/__init__.py" = ["RUF022"]  # __all__ is grouped by module, not sorted

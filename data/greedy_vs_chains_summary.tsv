@@ -1,0 +1,22 @@
+quantity	value
+grid N	180
+grid shapes	15931
+random shapes	100000
+n <= 4: max |greedy - chain| on the grid	8.88e-16
+n <= 4: max |greedy - chain| on random shapes	8.88e-16
+n <= 4: shapes where the greedy takes a gap or triple disc (grid, random)	0, 0
+n <= 6: shapes where the greedy takes a triple disc (grid, random)	0, 0
+n = 5: greedy takes a gap disc on (grid)	3.60% of shapes
+n = 5: greedy takes a gap disc on (random)	3.51% of shapes
+n = 5: greedy beats every chain allocation on (grid, random)	3.60%, 3.51% of shapes
+n = 5: shapes where it takes a gap disc but does not beat the chains, or the reverse (grid, random)	0, 0
+n = 5: max (greedy - chain)/chain	0.4441% at (35.0, 94.0, 51.0) deg, greedy discs per corner alpha+beta+gamma: 2+0+1 1 gap
+n = 5: equilateral	greedy discs per corner 1+1+1 1 gap, gain 0.4164%
+n = 5: shapes where the greedy takes a gap disc have angles in	min angle 32.0..60.0 deg, max angle 60.0..100.0 deg
+n = 6: greedy takes a gap disc on (grid)	29.04% of shapes
+n = 6: greedy takes a gap disc on (random)	27.91% of shapes
+n = 6: greedy beats every chain allocation on (grid, random)	29.04%, 27.91% of shapes
+n = 6: shapes where it takes a gap disc but does not beat the chains, or the reverse (grid, random)	0, 0
+n = 6: max (greedy - chain)/chain	1.2899% at (46.0, 67.0, 67.0) deg, greedy discs per corner alpha+beta+gamma: 2+1+1 1 gap
+n = 6: equilateral	greedy discs per corner 1+1+1 2 gap, gain 0.8252%
+n = 6: shapes where the greedy takes a gap disc have angles in	min angle 23.0..60.0 deg, max angle 60.0..116.0 deg

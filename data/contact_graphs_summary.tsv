@@ -1,0 +1,64 @@
+n	quantity	value
+-	grid N	60
+-	random starts	16
+1	shapes	1711
+1	types	1
+1	max (best - greedy)/greedy	1.292e-13
+1	min (best - greedy)/greedy	-9.015e-14
+1	types ever best	1.01
+1	type 1.01 min deficit on the grid	-1.3e-13 at (39, 138, 3) deg; realised at 100.0% of shapes; I alone
+2	shapes	1711
+2	types	1
+2	max (best - greedy)/greedy	7.419e-14
+2	min (best - greedy)/greedy	-5.596e-14
+2	types ever best	2.01
+2	type 2.01 min deficit on the grid	-7.4e-14 at (69, 108, 3) deg; realised at 100.0% of shapes; I + a corner disc touching I
+3	shapes	1711
+3	types	4
+3	max (best - greedy)/greedy	3.562e-14
+3	min (best - greedy)/greedy	-4.138e-14
+3	types ever best	3.01 3.03
+3	type 3.01 min deficit on the grid	-3.6e-14 at (6, 54, 120) deg; realised at 100.0% of shapes; I + a chain of two corner discs in one corner, the first touching I
+3	type 3.02 min deficit on the grid	3.4125% at (36, 69, 75) deg; realised at 100.0% of shapes; I + a corner disc P touching I + a gap disc on a side of P's corner, touching I and P
+3	type 3.02 min deficit refined	2.9411% at (37.4874, 71.2563, 71.2563) deg
+3	type 3.03 min deficit on the grid	-2.5e-14 at (48, 48, 84) deg; realised at 100.0% of shapes; I + corner discs in two corners, each touching I
+3	type 3.06 min deficit on the grid	1.3460% at (60, 60, 60) deg; realised at 100.0% of shapes; the Malfatti triple: a corner disc in each corner, each touching the other two
+3	type 3.06 min deficit refined	1.3460% at (60.0000, 60.0000, 60.0000) deg
+3	margin of the best non-chain type on the grid	1.3460% (type 3.06) at (60, 60, 60) deg
+3	margin of the best non-chain type refined	1.3460% (type 3.06) at (60.0000, 60.0000, 60.0000) deg
+4	shapes	1711
+4	types	16
+4	max (best - greedy)/greedy	3.845e-14
+4	min (best - greedy)/greedy	-2.395e-14
+4	types ever best	4.003 4.009 4.011
+4	type 4.001 min deficit on the grid	7.6311% at (36, 72, 72) deg; realised at 100.0% of shapes; I + a corner disc P touching I + the gap disc Q between I, P and a side + a disc on that side touching P and Q
+4	type 4.001 min deficit refined	7.4104% at (37.4874, 71.2563, 71.2563) deg
+4	type 4.002 min deficit on the grid	2.7944% at (27, 75, 78) deg; realised at 100.0% of shapes; I + a chain of two corner discs P1, P2 in one corner (P1 touching I) + a disc on a side of that corner touching P1 and P2
+4	type 4.002 min deficit refined	2.6139% at (27.3092, 76.3454, 76.3454) deg
+4	type 4.003 min deficit on the grid	-3.8e-14 at (54, 123, 3) deg; realised at 100.0% of shapes; I + a chain of three corner discs in one corner, the first touching I
+4	type 4.004 min deficit on the grid	1.3409% at (27, 75, 78) deg; realised at 100.0% of shapes; I + a chain of two corner discs P1, P2 in one corner (P1 touching I) + a gap disc on a side of that corner touching I and P1
+4	type 4.004 min deficit refined	1.1493% at (27.3092, 76.3454, 76.3454) deg
+4	type 4.005 min deficit on the grid	7.4447% at (36, 72, 72) deg; realised at 100.0% of shapes; I + a corner disc P touching I + the gap disc Q between I, P and a side + a disc on that side touching I and Q
+4	type 4.005 min deficit refined	7.2193% at (37.4874, 71.2563, 71.2563) deg
+4	type 4.006 min deficit on the grid	7.7445% at (36, 72, 72) deg; realised at 100.0% of shapes; I + a corner disc P touching I + the gap disc Q between I, P and a side + a disc touching I, P and Q but no side
+4	type 4.006 min deficit refined	7.5193% at (37.4874, 71.2563, 71.2563) deg
+4	type 4.007 min deficit on the grid	5.7827% at (36, 72, 72) deg; realised at 100.0% of shapes; I + a corner disc P touching I + two gap discs, one on each side of P's corner, each touching I and P
+4	type 4.007 min deficit refined	5.5905% at (37.4874, 71.2563, 71.2563) deg
+4	type 4.008 min deficit on the grid	0.9728% at (45, 45, 90) deg; realised at 100.0% of shapes; I + corner discs P, P' in two corners, each touching I + a gap disc on the side through both corners, touching I and P
+4	type 4.008 min deficit refined	0.7172% at (46.7326, 46.7326, 86.5347) deg
+4	type 4.009 min deficit on the grid	-1.8e-14 at (18, 39, 123) deg; realised at 100.0% of shapes; I + a chain of two corner discs in one corner and a corner disc in another, the first of each touching I
+4	type 4.010 min deficit on the grid	0.9728% at (45, 45, 90) deg; realised at 100.0% of shapes; I + corner discs P, P' in two corners, each touching I + a gap disc on the side from P's corner to the empty corner, touching I and P
+4	type 4.010 min deficit refined	0.7172% at (46.7326, 46.7326, 86.5347) deg
+4	type 4.011 min deficit on the grid	-2.9e-15 at (75, 42, 63) deg; realised at 100.0% of shapes; I + a corner disc in each corner, each touching I
+4	type 4.012 min deficit on the grid	4.5703% at (36, 72, 72) deg; realised at 100.0% of shapes; I + three mutually touching discs in one corner: a corner disc, not touching I, and a disc on each side of that corner, touching I
+4	type 4.012 min deficit refined	4.5644% at (35.0961, 72.4520, 72.4520) deg
+4	type 4.040 min deficit on the grid	1.3119% at (36, 72, 72) deg; realised at 100.0% of shapes; the Malfatti triple + a corner disc further into one corner, touching the Malfatti disc there
+4	type 4.040 min deficit refined	1.0527% at (37.4874, 71.2563, 71.2563) deg
+4	type 4.041 min deficit on the grid	7.6831% at (60, 60, 60) deg; realised at 100.0% of shapes; the Malfatti triple + a gap disc on a side, touching the two Malfatti discs on that side
+4	type 4.041 min deficit refined	7.6689% at (58.9707, 58.9707, 62.0586) deg
+4	type 4.042 min deficit on the grid	6.3014% at (51, 48, 81) deg; realised at 100.0% of shapes; a corner disc in each corner, no I: the two on one side do not touch, a disc on that side touches all three, and the third corner disc touches the other two
+4	type 4.042 min deficit refined	6.2918% at (49.3905, 49.3905, 81.2190) deg
+4	type 4.043 min deficit on the grid	8.8457% at (60, 60, 60) deg; realised at 100.0% of shapes; the Malfatti triple + a disc between the three, touching all of them but no side
+4	type 4.043 min deficit refined	8.8457% at (60.0000, 60.0000, 60.0000) deg
+4	margin of the best non-chain type on the grid	0.9728% (type 4.010) at (45, 45, 90) deg
+4	margin of the best non-chain type refined	0.7172% (type 4.008) at (46.7326, 46.7326, 86.5347) deg

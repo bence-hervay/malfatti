@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Check the Lean proof from a checkout: build it, screen the sources, audit the compiled libraries.
+
+    python3 scripts/check.py [--no-build] [--leanchecker] [--lock FILE]      (from lean/)
+
+1. `lake build` (skip with --no-build), which compiles every module and prints the axioms of the main
+   theorems (the `#print axioms` lines of `Results.lean`).
+2. A screen of the sources in Definitions/, Modules/, Results/ (comments removed) for constructs that could
+   bypass the kernel or hide a gap: `sorry`, `admit`, `native_decide`, `decide +native`, `ofReduceBool`,
+   axiom/opaque/unsafe/partial declarations, `extern`, `implemented_by`, `skipKernelTC`, metaprograms
+   (`elab`, `macro`, `syntax`, `run_cmd`, `#eval`, ...) and any `set_option` other than `maxHeartbeats` and
+   `maxRecDepth`. The imports of `Definitions` must be Mathlib or `Definitions`, and `Modules` must not import
+   `Results`.
+3. `lake env lean scripts/Audit.lean`: the audit of every compiled constant (see that file).
+4. With --leanchecker: Lean's independent checker `leanchecker`, which replays the compiled declarations of a
+   module in the kernel, once per module (about 15 minutes on two vCPUs; the largest module, Classify, needs
+   about 2.5 GiB of private memory and up to about 3.5 GiB resident).
+
+--lock FILE runs each Lean process under `flock FILE`, to take turns with other Lean jobs on a shared machine.
+Python 3.8 or later, standard library only. Exits 1 on the first failed step.
+"""
+import argparse
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LIBS = ("Definitions", "Modules", "Results")
+
+FORBIDDEN = [
+    (r"\bsorry\b", "sorry"), (r"\badmit\b", "admit"), (r"native_decide", "native_decide"),
+    (r"decide\s*\+\s*native", "decide +native"), (r"ofReduceBool|ofNat_reduceBool", "ofReduceBool"),
+    (r"^\s*((private|protected|noncomputable)\s+)*axiom\b", "axiom declaration"),
+    (r"\bopaque\b", "opaque"), (r"\bunsafe\b", "unsafe"), (r"\bpartial\b", "partial"),
+    (r"@\[\s*extern|\bextern\b", "extern"), (r"implemented_by", "implemented_by"),
+    (r"skipKernelTC|debug\.skipKernelTC", "skipKernelTC"),
+    (r"^\s*(local\s+|scoped\s+)?(elab|macro|syntax|macro_rules|elab_rules|notation|infix|infixl|infixr|prefix|postfix)\b",
+     "metaprogram or notation"),
+    (r"\brun_cmd\b|\brun_elab\b|\brun_meta\b|#eval\b|\binitialize\b|\bbuiltin_initialize\b", "metaprogram"),
+]
+ALLOWED_OPTIONS = {"maxHeartbeats", "maxRecDepth"}
+
+
+def lean_files():
+    files = [ROOT / f"{lib}.lean" for lib in LIBS]
+    for lib in LIBS:
+        files += sorted((ROOT / lib).rglob("*.lean"))
+    return files
+
+
+def module_name(path):
+    return ".".join(path.relative_to(ROOT).with_suffix("").parts)
+
+
+def strip_comments(src):
+    """Remove `--` line comments and (nested) `/- -/` block comments, keeping line breaks; string literals are
+    kept as they are (none of the screened words appear in the strings of this project)."""
+    out, i, depth, n = [], 0, 0, len(src)
+    while i < n:
+        if depth == 0 and src.startswith('"', i):
+            j = i + 1
+            while j < n and src[j] != '"':
+                j += 2 if src[j] == "\\" else 1
+            out.append(src[i:j + 1])
+            i = j + 1
+        elif src.startswith("/-", i):
+            depth += 1
+            i += 2
+        elif depth > 0 and src.startswith("-/", i):
+            depth -= 1
+            i += 2
+        elif depth == 0 and src.startswith("--", i):
+            j = src.find("\n", i)
+            i = n if j < 0 else j
+        else:
+            if depth == 0 or src[i] == "\n":
+                out.append(src[i])
+            i += 1
+    return "".join(out)
+
+
+def screen():
+    bad = []
+    for f in lean_files():
+        code = strip_comments(f.read_text())
+        mod = module_name(f)
+        for ln, line in enumerate(code.splitlines(), 1):
+            for pat, what in FORBIDDEN:
+                if re.search(pat, line):
+                    bad.append(f"{f.relative_to(ROOT)}:{ln}: {what}: {line.strip()}")
+            for opt in re.findall(r"set_option\s+([\w.]+)", line):
+                if opt not in ALLOWED_OPTIONS:
+                    bad.append(f"{f.relative_to(ROOT)}:{ln}: set_option {opt}")
+            m = re.match(r"\s*import\s+([\w.]+)", line)
+            if m:
+                imp = m.group(1).split(".")[0]
+                if mod.startswith("Definitions") and imp not in ("Mathlib", "Definitions"):
+                    bad.append(f"{f.relative_to(ROOT)}:{ln}: Definitions imports {m.group(1)}")
+                if mod.startswith("Modules") and imp == "Results":
+                    bad.append(f"{f.relative_to(ROOT)}:{ln}: Modules imports {m.group(1)}")
+                if imp not in ("Mathlib",) + LIBS:
+                    bad.append(f"{f.relative_to(ROOT)}:{ln}: import of {m.group(1)}")
+    return bad
+
+
+def run(cmd, lock):
+    full = (["flock", lock] if lock else []) + cmd
+    print("$ " + " ".join(full), flush=True)
+    t0 = time.time()
+    res = subprocess.run(full, cwd=ROOT, capture_output=True, text=True)
+    return res.returncode, res.stdout + res.stderr, time.time() - t0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--no-build", action="store_true", help="skip `lake build`")
+    ap.add_argument("--leanchecker", action="store_true", help="also run leanchecker on every module")
+    ap.add_argument("--lock", help="run each Lean process under `flock LOCK`")
+    a = ap.parse_args()
+
+    if not a.no_build:
+        code, out, dt = run(["lake", "build"], a.lock)
+        print("\n".join(line for line in out.splitlines() if not line.startswith("trace")
+                        and ("axioms" in line or "warning" in line or "error" in line or "Build" in line)))
+        if code != 0:
+            sys.exit(f"lake build failed ({dt:.0f} s)")
+        print(f"build ok ({dt:.0f} s)\n")
+
+    bad = screen()
+    if bad:
+        sys.exit("source screen FAILED:\n" + "\n".join(bad))
+    print(f"source screen ok: {len(lean_files())} files\n")
+
+    code, out, dt = run(["lake", "env", "lean", "scripts/Audit.lean"], a.lock)
+    print(out.strip())
+    if code != 0 or "audit passed" not in out:
+        sys.exit(f"audit FAILED ({dt:.0f} s)")
+    print(f"audit ok ({dt:.0f} s)\n")
+
+    if a.leanchecker:
+        # the root modules declare nothing (checked by the audit); `leanchecker Modules` would replay the whole
+        # library at once, since it reads a module name as a prefix
+        mods = [module_name(f) for f in lean_files() if module_name(f) not in LIBS]
+        t0 = time.time()
+        for k, m in enumerate(mods, 1):
+            code, out, dt = run(["lake", "env", "leanchecker", m], a.lock)
+            if code != 0:
+                sys.exit(f"leanchecker FAILED on {m}:\n{out}")
+            print(f"  [{k}/{len(mods)}] {m}: ok ({dt:.0f} s)", flush=True)
+        print(f"leanchecker ok: {len(mods)} modules ({time.time() - t0:.0f} s)\n")
+    print("all checks passed")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,27 @@
+name = "malfatti"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["Definitions", "Modules", "Results"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.34.1"
+
+# What a reader has to trust: the definitions in the statements. They import only Mathlib and each other.
+[[lean_lib]]
+name = "Definitions"
+
+# The proof machinery: imports Mathlib, Definitions and other Modules.
+[[lean_lib]]
+name = "Modules"
+
+# The final theorems, stated with Definitions only and proved with Modules.
+[[lean_lib]]
+name = "Results"
