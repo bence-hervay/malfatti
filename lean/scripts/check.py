@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
 """Check the Lean proof from a checkout: build it, screen the sources, audit the compiled libraries.
 
-    python3 scripts/check.py [--no-build] [--leanchecker] [--lock FILE]      (from lean/)
+    python3 scripts/check.py [--no-build] [--leanchecker] [--six] [--jobs N] [--lock FILE]      (from lean/)
 
 1. `lake build` (skip with --no-build), which compiles every module and prints the axioms of the main
    theorems (the `#print axioms` lines of `Results.lean`).
 2. A screen of the sources in Definitions/, Modules/, Results/ (comments removed) for constructs that could
    bypass the kernel or hide a gap: `sorry`, `admit`, `native_decide`, `decide +native`, `ofReduceBool`,
    axiom/opaque/unsafe/partial declarations, `extern`, `implemented_by`, `skipKernelTC`, metaprograms
-   (`elab`, `macro`, `syntax`, `run_cmd`, `#eval`, ...) and any `set_option` other than `maxHeartbeats` and
-   `maxRecDepth`. The imports of `Definitions` must be Mathlib or `Definitions`, and `Modules` must not import
-   `Results`.
+   (`elab`, `macro`, `syntax`, `run_cmd`, `#eval`, ...) and any `set_option` other than `maxHeartbeats`,
+   `maxRecDepth` and `Elab.async` (the order of the work). The imports of `Definitions` must be Mathlib or
+   `Definitions`, and `Modules` must not import `Results`.
 3. `lake env lean scripts/Audit.lean`: the audit of every compiled constant (see that file).
 4. With --leanchecker: Lean's independent checker `leanchecker`, which replays the compiled declarations of a
    module in the kernel, once per module (about 15 minutes on two vCPUs; the largest module, Classify, needs
    about 2.5 GiB of private memory and up to about 3.5 GiB resident).
+
+--six does the same for six discs (`Six.lean` and its certificates, Modules/General/Certs/N6), which are otherwise
+skipped: it builds and screens them, and compares the axioms that `Six.lean` prints with the three standard ones.
+
+--jobs N lets leanchecker replay N modules at the same time (default 1; allow 3.5 GB of memory for each).
 
 --lock FILE runs each Lean process under `flock FILE`, to take turns with other Lean jobs on a shared machine.
 Python 3.8 or later, standard library only. Exits 1 on the first failed step.
@@ -24,10 +29,12 @@ import re
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LIBS = ("Definitions", "Modules", "Results")
+SIX = ROOT / "Modules/General/Certs/N6"            # only with --six
 
 FORBIDDEN = [
     (r"\bsorry\b", "sorry"), (r"\badmit\b", "admit"), (r"native_decide", "native_decide"),
@@ -40,13 +47,15 @@ FORBIDDEN = [
      "metaprogram or notation"),
     (r"\brun_cmd\b|\brun_elab\b|\brun_meta\b|#eval\b|\binitialize\b|\bbuiltin_initialize\b", "metaprogram"),
 ]
-ALLOWED_OPTIONS = {"maxHeartbeats", "maxRecDepth"}
+ALLOWED_OPTIONS = {"maxHeartbeats", "maxRecDepth", "Elab.async"}
 
 
-def lean_files():
+def lean_files(six=False):
+    if six:
+        return [ROOT / "Six.lean"] + sorted(SIX.glob("*.lean"))
     files = [ROOT / f"{lib}.lean" for lib in LIBS]
     for lib in LIBS:
-        files += sorted((ROOT / lib).rglob("*.lean"))
+        files += [f for f in sorted((ROOT / lib).rglob("*.lean")) if f.parent != SIX]
     return files
 
 
@@ -81,9 +90,9 @@ def strip_comments(src):
     return "".join(out)
 
 
-def screen():
+def screen(files):
     bad = []
-    for f in lean_files():
+    for f in files:
         code = strip_comments(f.read_text())
         mod = module_name(f)
         for ln, line in enumerate(code.splitlines(), 1):
@@ -105,9 +114,10 @@ def screen():
     return bad
 
 
-def run(cmd, lock):
+def run(cmd, lock, echo=True):
     full = (["flock", lock] if lock else []) + cmd
-    print("$ " + " ".join(full), flush=True)
+    if echo:
+        print("$ " + " ".join(full), flush=True)
     t0 = time.time()
     res = subprocess.run(full, cwd=ROOT, capture_output=True, text=True)
     return res.returncode, res.stdout + res.stderr, time.time() - t0
@@ -117,6 +127,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--no-build", action="store_true", help="skip `lake build`")
     ap.add_argument("--leanchecker", action="store_true", help="also run leanchecker on every module")
+    ap.add_argument("--six", action="store_true", help="also check six discs")
+    ap.add_argument("--jobs", type=int, default=1, help="number of modules that leanchecker replays at the same time")
     ap.add_argument("--lock", help="run each Lean process under `flock LOCK`")
     a = ap.parse_args()
 
@@ -128,10 +140,11 @@ def main():
             sys.exit(f"lake build failed ({dt:.0f} s)")
         print(f"build ok ({dt:.0f} s)\n")
 
-    bad = screen()
+    files = lean_files() + (lean_files(six=True) if a.six else [])
+    bad = screen(files)
     if bad:
         sys.exit("source screen FAILED:\n" + "\n".join(bad))
-    print(f"source screen ok: {len(lean_files())} files\n")
+    print(f"source screen ok: {len(files)} files\n")
 
     code, out, dt = run(["lake", "env", "lean", "scripts/Audit.lean"], a.lock)
     print(out.strip())
@@ -139,16 +152,27 @@ def main():
         sys.exit(f"audit FAILED ({dt:.0f} s)")
     print(f"audit ok ({dt:.0f} s)\n")
 
+    if a.six:
+        # `lake build` replays the messages of a finished build, so this also works with --no-build
+        code, out, dt = run(["lake", "build", "Six"], a.lock)
+        line = "'Malfatti.Statement.greedyIsOptimal_six' depends on axioms: [propext, Classical.choice, Quot.sound]"
+        if code != 0 or line not in out:
+            sys.exit(f"six discs FAILED ({dt:.0f} s)\n{out[-2000:]}")
+        print(f"six discs ok ({dt:.0f} s)\n")
+
     if a.leanchecker:
         # the root modules declare nothing (checked by the audit); `leanchecker Modules` would replay the whole
         # library at once, since it reads a module name as a prefix
-        mods = [module_name(f) for f in lean_files() if module_name(f) not in LIBS]
+        mods = [module_name(f) for f in files if module_name(f) not in LIBS]
         t0 = time.time()
-        for k, m in enumerate(mods, 1):
-            code, out, dt = run(["lake", "env", "leanchecker", m], a.lock)
-            if code != 0:
-                sys.exit(f"leanchecker FAILED on {m}:\n{out}")
-            print(f"  [{k}/{len(mods)}] {m}: ok ({dt:.0f} s)", flush=True)
+        print(f"$ lake env leanchecker <module>, for {len(mods)} modules", flush=True)
+        with ThreadPoolExecutor(a.jobs) as pool:
+            results = pool.map(lambda m: run(["lake", "env", "leanchecker", m], a.lock, echo=False), mods)
+            for k, (m, (code, out, dt)) in enumerate(zip(mods, results), 1):
+                if code != 0:
+                    pool.shutdown(wait=False, cancel_futures=True)
+                    sys.exit(f"leanchecker FAILED on {m} (exit code {code}):\n{out}")
+                print(f"  [{k}/{len(mods)}] {m}: ok ({dt:.0f} s)", flush=True)
         print(f"leanchecker ok: {len(mods)} modules ({time.time() - t0:.0f} s)\n")
     print("all checks passed")
 

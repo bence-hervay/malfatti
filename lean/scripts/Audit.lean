@@ -25,12 +25,13 @@ open Lean Elab Command
 
 namespace Audit
 
-/-- The ten main theorems. -/
+/-- The main theorems. -/
 def results : List Name :=
   [`Malfatti.melissen_one, `Malfatti.melissen_two, `Malfatti.melissen_three, `Malfatti.melissen_four,
    `Malfatti.Statement.euclideanMelissen_one, `Malfatti.Statement.euclideanMelissen_two,
    `Malfatti.Statement.euclideanMelissen_three, `Malfatti.Statement.euclideanMelissen_four,
-   `Malfatti.Statement.isGreatest_four, `Malfatti.Statement.volume_iUnion_le_four]
+   `Malfatti.Statement.isGreatest_four, `Malfatti.Statement.volume_iUnion_le_four,
+   `Malfatti.Statement.greedyIsOptimal, `Malfatti.Statement.greedy_area, `Malfatti.Statement.exists_isGreedy_triangle]
 
 /-- The libraries of this project. -/
 def ours : List Name := [`Definitions, `Modules, `Results]

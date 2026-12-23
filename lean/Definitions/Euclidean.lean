@@ -20,10 +20,9 @@ previous one and to both sides of the corner, has radii `ρ t_X ^ (2j)`, `j = 0,
 (`ρ` the inradius). Keeping the incircle and the first `m_X` discs of each corner chain gives total
 area `π ρ² (1 + ∑_X ∑_{j=1}^{m_X} t_X ^ (4j))`. `greedyValue t n` is the largest of these values with
 `∑ m_X = n - 1`. For `n ≤ 4` discs the greedy packing (each disc the largest one that still fits) is
-such a chain packing, so `greedyValue` is its area; this is a short argument on paper, checked
-numerically and not part of the Lean proof (see `Definitions.Greedy`). From five discs on the greedy
-packing also uses discs that are not in a corner chain, so `greedyValue` is the greedy area only for
-`n ≤ 4`.
+such a chain packing, so `greedyValue` is its area (`greedy_area` in `Results.Greedy`). From five discs on
+the greedy packing also uses discs that are not in a corner chain, so `greedyValue` is the greedy area only
+for `n ≤ 4`. `Definitions.EuclideanGreedy` has the statement for all `n`.
 
 **Melissen's conjecture** (1997) says that the greedy packing has the largest total area. For
 `n ≤ 4`, by the remark above, it reads `EuclideanMelissen n` below. Known before: `n = 1` (the

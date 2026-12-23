@@ -11,10 +11,14 @@
 | apex/gen4042_lean.py         | Modules/Comparison/Config/ApexCert/                                         |
 | cert4012.py                  | Modules/Comparison/Config/Cert4012.lean                                     |
 | casetree.py                  | Modules/CaseTree/CertTable.lean                                             |
+| general/gen_tables.py        | Modules/General/TableData.lean                                              |
+| general/gen_certs.py         | Modules/General/Certs/                                                      |
 | goldberg.py --lean           | the right-hand side of `goldberg_certificate` in Modules/Comparison/Goldberg.lean |
 
 The three Handelman emitters start from the exact certificates stored in handelman/data/ (the LP search that found
 them, handelman/type40*_certs.py, is not rerun here). The others compute their certificates from scratch.
+general/gen_certs.py uses floating point to find them, so with another version of numpy they can come out slightly
+different; they are then just as valid.
 Needs sympy, numpy and scipy (for example `uv run --with sympy python generators/check.py` from lean/).
 """
 import argparse
@@ -37,6 +41,8 @@ EMITTERS = [
     ('apex/gen4042_lean.py', ['Modules/Comparison/Config/ApexCert'], []),
     ('cert4012.py', [], ['Modules/Comparison/Config/Cert4012.lean']),
     ('casetree.py', [], ['Modules/CaseTree/CertTable.lean']),
+    ('general/gen_tables.py', [], ['Modules/General/TableData.lean']),
+    ('general/gen_certs.py', [f'Modules/General/Certs/N{n}' for n in (1, 2, 3, 4, 5)], []),
 ]
 GOLDBERG_LEAN = 'Modules/Comparison/Goldberg.lean'
 

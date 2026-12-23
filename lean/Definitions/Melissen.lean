@@ -8,9 +8,8 @@ import Definitions.Greedy
 total area among all packings of `n` discs.
 
 It is stated here with `greedyArea T n`, the area of the best chain packing with `n - 1` corner discs
-(`Definitions.Greedy`). For `n ≤ 4` this is the area of the greedy packing: a short argument on paper,
-checked numerically and not part of the Lean proof (see `Definitions.Greedy`). The triangle is
-normalised to inradius `1` and described by its tan-quarter coordinates (`Definitions.Triangle`);
+(`Definitions.Greedy`). For `n ≤ 4` this is the area of the greedy packing (`Statement.greedy_area` in
+`Results.Greedy`); `Definitions.EuclideanGreedy` has the statement for all `n`. The triangle is normalised to inradius `1` and described by its tan-quarter coordinates (`Definitions.Triangle`);
 `Definitions.Euclidean` states the same in plain Euclidean geometry, and `Modules.Euclidean.Converse`
 proves the two forms equivalent.
 -/

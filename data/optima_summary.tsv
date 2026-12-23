@@ -1,0 +1,25 @@
+n	quantity	value
+3	grid N, shapes, random starts	60, 1711, 16
+3	shapes where some packing beats the greedy one by more than 1e-7	0
+3	largest gain over the greedy packing	3.562e-14 at (6.0, 54.0, 120.0) deg
+3	greedy types (indices into contact_classes)	0 2
+3	best types	0 2
+3	shapes where the solver missed the greedy packing's own type	0
+4	grid N, shapes, random starts	60, 1711, 16
+4	shapes where some packing beats the greedy one by more than 1e-7	0
+4	largest gain over the greedy packing	3.832e-14 at (54.0, 123.0, 3.0) deg
+4	greedy types (indices into contact_classes)	2 8 10
+4	best types	2 8 10
+4	shapes where the solver missed the greedy packing's own type	0
+5	grid N, shapes, random starts	60, 1711, 16
+5	shapes where some packing beats the greedy one by more than 1e-7	0
+5	largest gain over the greedy packing	1.878e-14 at (66.0, 93.0, 21.0) deg
+5	greedy types (indices into contact_classes)	0 1 2 3 9 10 13
+5	best types	0 1 2 3 9 10 13
+5	shapes where the solver missed the greedy packing's own type	0
+6	grid N, shapes, random starts	40, 741, 16
+6	shapes where some packing beats the greedy one by more than 1e-7	0
+6	largest gain over the greedy packing	1.532e-14 at (18.0, 63.0, 99.0) deg
+6	greedy types (indices into contact_classes)	0 1 2 3 4 14 15 19 20 21 61 86
+6	best types	0 1 2 3 4 14 15 19 20 21 61 86
+6	shapes where the solver missed the greedy packing's own type	0

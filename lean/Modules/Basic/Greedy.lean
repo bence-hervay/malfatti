@@ -8,7 +8,7 @@ import Modules.Basic.Chain
 corner discs (and `0` for `n = 0`). This file shows that the maximum is attained (`bestAllocation`),
 that every chain packing has area at most `greedyArea` (`chainArea_le_greedyArea`), and that
 `greedyPacking T n`, the chain packing for the best allocation, realises it (`greedyPacking_area`).
-For `n ≤ 4` it is the greedy packing; that is an argument on paper, see `Definitions.Greedy`.
+For `n ≤ 4` it is the greedy packing, see `Statement.greedy_area` in `Results.Greedy`.
 -/
 
 namespace Malfatti

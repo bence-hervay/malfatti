@@ -2,15 +2,21 @@ import Results.One
 import Results.Two
 import Results.Three
 import Results.Four
+import Results.Greedy
 
 /-!
-# Results: Melissen's conjecture for one to four discs
+# Results: Melissen's conjecture for one to five discs
 
 Melissen's conjecture says that, in every triangle, the greedy packing (repeatedly add the largest disc
-that fits) maximises the total area of `n` non-overlapping discs. The theorems below bound the area by the
-best corner-chain packing (`greedyArea`, `greedyValue`). That for `n ≤ 4` this is the greedy packing is a
-short argument on paper, checked numerically, and not part of the Lean proof (see `Definitions.Greedy`).
-Each case is stated in two forms, both defined in `Definitions`:
+that fits) maximises the total area of `n` non-overlapping discs. There are two proofs; they share only the first step
+(an optimal packing exists and is rigid, `Modules.Rigidity`).
+
+**The general method** (`Results.Greedy`, `Modules.General`) covers `n ≤ 5`, for every greedy sequence of discs
+(`Definitions.EuclideanGreedy`): `Statement.greedyIsOptimal`.
+
+**Case by case** for `n ≤ 4`: the theorems in the table bound the area by the best corner-chain packing
+(`greedyArea`, `greedyValue`). For `n ≤ 4` this is the greedy packing (`Statement.greedy_area`). Each case is
+stated in two forms, both defined in `Definitions`:
 
 * `MelissenConjecture n` (`Definitions.Melissen`): the normal form, for triangles scaled to inradius `1`,
   in the parametrisation `t_X = tan ((π - X) / 4)`.
@@ -42,3 +48,6 @@ Each theorem depends only on the standard axioms `propext`, `Classical.choice` a
 #print axioms Malfatti.Statement.euclideanMelissen_four
 #print axioms Malfatti.Statement.isGreatest_four
 #print axioms Malfatti.Statement.volume_iUnion_le_four
+#print axioms Malfatti.Statement.greedyIsOptimal
+#print axioms Malfatti.Statement.greedy_area
+#print axioms Malfatti.Statement.exists_isGreedy_triangle

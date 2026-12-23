@@ -1,13 +1,19 @@
 # The Lean proof
 
 This directory is a Lean 4 project (Lean `v4.34.1`, Mathlib `v4.34.1`) that solves the Malfatti problem
-for one to four discs: in every triangle, no `n ≤ 4` non-overlapping discs have a larger total area than
-the greedy packing. More precisely, the Lean theorems bound the area by the best corner-chain packing. That
-this packing is the greedy packing for `n ≤ 4` is a short argument on paper, checked numerically and not
-part of the Lean proof (see *What the statements do not say* under
-[What you need to trust](#what-you-need-to-trust)). Every proof in this directory is checked by Lean's
+for one to six discs: in every triangle, no `n ≤ 6` non-overlapping discs have a larger total area than
+the first `n` discs that are placed greedily. Every proof in this directory is checked by Lean's
 kernel. There is no `sorry`, no `native_decide` and no new axiom: each main theorem depends only on
 `propext`, `Classical.choice` and `Quot.sound`.
+
+There are two proofs. They share the first step: an optimal packing exists and is rigid.
+
+* **The general method** ([`Modules/General/`](Modules/General/README.md)) proves `Statement.greedyIsOptimal` for
+  `n ≤ 5`. It is the same for every `n`: Lean lists the contact graphs and checks a generated certificate for each.
+  Six discs (`Statement.greedyIsOptimal_six` in `Six.lean`) have so many certificates that they are not part of the
+  default build: `lake build Six`.
+* **Case by case** for `n ≤ 4`, with polynomial inequalities. These theorems bound the area by the best corner-chain
+  packing, which is the greedy packing for `n ≤ 4` (`Statement.greedy_area`):
 
 | n | normal form | Euclidean form | proof |
 |---|---|---|---|
@@ -23,7 +29,7 @@ same bound for Mathlib's Lebesgue measure of the region the four discs cover. Al
 
 ## What you need to trust
 
-The statements use Mathlib and the five short files of `Definitions/` (296 lines with the root file, most
+The statements use Mathlib and the six short files of `Definitions/` (338 lines with the root file, most
 of them comments). `Definitions/` imports only Mathlib; `Results/` states the main theorems and takes the
 last steps of their proofs.
 
@@ -62,33 +68,32 @@ the numbers `t_X ∈ (0, 1)` with `t₀ t₁ + t₁ t₂ + t₂ t₀ = 1`; a dis
 of `n` discs has `∑ r_i² ≤ greedyArea T n`. `Modules/Euclidean/` proves `EuclideanMelissen n ↔
 MelissenConjecture n` for every `n`, so the reader may check either form.
 
-**What the statements do not say.** For `n ≤ 4` the greedy packing (each disc the largest one that still
-fits) is a packing of corner-chain discs, and `greedyValue` is its area. Lean has no greedy algorithm in it:
-the theorems say that no packing beats the best corner-chain packing, and
-`Statement.exists_greedy_euclidean` that this packing exists in every triangle. That the greedy algorithm
-finds it is a short argument on paper (sketched in `Definitions/Greedy.lean`: a gap disc next to a chain
-disc would have to beat every chain disc still available, which no triangle allows among the first four
-discs), checked numerically by `scripts/sweep_greedy.py` in the repository root; it is not part of the Lean
-proof. From five discs on the greedy packing also uses discs outside the corner chains, and `greedyValue`
-would be the wrong bound.
+**Greedy placement** (`Definitions/EuclideanGreedy.lean`) is defined for closed balls in any set: `IsGreedy S c r`
+says that every disc lies in `S`, does not overlap the earlier ones, and that no such disc is larger. When there
+are several largest discs, each choice is covered. `GreedyIsOptimal n` compares the first `n` greedy discs with any `n`
+discs in the triangle, and `Statement.exists_isGreedy_triangle` says that discs can always be placed greedily. For
+`n ≤ 4`, `Statement.greedy_area` says that the area is `π ρ² · greedyValue t n`. From five discs on the greedy packing
+also uses discs outside the corner chains, and `greedyValue` would be the wrong bound.
 
 ## Building
 
 ```
 cd lean
 lake exe cache get     # Mathlib's compiled files
-lake build
+lake build             # one to five discs
+lake build Six         # six discs, optional
 ```
 
-Building `Results.lean` prints the axioms of the ten main theorems.
+Building `Results.lean` prints the axioms of the main theorems, and `Six.lean` those of the theorem for six discs.
 
-Measured on 11 December 2026, on a virtual machine with 2 vCPUs (Intel Xeon Platinum 8581C) and 7.7 GiB of
-memory that other jobs were using at the same time: a clean build (`.lake/build` removed, Mathlib's files
-present) took 31 minutes of wall time. It ran in three steps, `lake build Modules.CaseTree.CertTable`, then
-`lake build Modules.CaseTree.Classify` (so that the largest process ran alone), then `lake build`. Lake ran
-the 133 Lean processes two at a time; one after the other they would take 58 minutes. Peak resident memory
-per process, with the private part in parentheses (the rest is mapped `.olean` files, shared between
-processes):
+Measured on a virtual machine with 2 vCPUs (Intel Xeon Platinum 8581C) and 7.7 GiB of memory that other jobs
+were using at the same time. The certificates of the general method take about 3 minutes for five discs and
+about 30 more for six, with at most 1.6 GiB per process. Everything else (measured on 11 December 2026,
+before the general method was added) took 31 minutes from a clean start (`.lake/build` removed, Mathlib's
+files present). It ran in three steps, `lake build Modules.CaseTree.CertTable`, then `lake build
+Modules.CaseTree.Classify` (so that the largest process ran alone), then `lake build`. Lake ran the 133 Lean
+processes two at a time; one after the other they would take 58 minutes. Peak resident memory per process,
+with the private part in parentheses (the rest is mapped `.olean` files, shared between processes):
 
 | module | wall time | peak memory (private) |
 |---|---|---|
@@ -109,21 +114,21 @@ how much memory is free, so on a quieter machine they can be higher (see `Classi
 
 ```
 python3 scripts/check.py                   # build, screen the sources, audit the compiled constants
-python3 scripts/check.py --leanchecker     # also replay every module in leanchecker (about 15 minutes more)
+python3 scripts/check.py --leanchecker     # also replay every module in leanchecker
+python3 scripts/check.py --six             # the same for six discs, too
 ```
 
-On the machine above, after the clean build, `python3 scripts/check.py --leanchecker` passed in 16 minutes:
-the audit took 30 s, and `leanchecker` 15 minutes for the 130 modules. The longest is
+On the machine above `python3 scripts/check.py --six --leanchecker --jobs 2` passed on 23 December 2026.
+Replaying all 337 modules in `leanchecker`, two at a time, took 41 minutes. The largest is
 `Modules.CaseTree.Classify`: 78 s, with a peak of 2.6 GiB resident memory, 2.45 GiB of it private. Later,
-with the same machine otherwise idle, the same `leanchecker` call took 61 s and 64 s in two runs and
-peaked at 3.4 and 3.5 GiB resident, 2.45 and 2.44 GiB of it private, so allow about 3.5 GiB of memory
-for it.
+with the same machine otherwise idle, the same `leanchecker` call took 61 s and 64 s in two runs and peaked
+at 3.4 and 3.5 GiB resident, 2.45 and 2.44 GiB of it private, so allow about 3.5 GiB of memory for it.
 
 `scripts/check.py` screens the sources for `sorry`, `native_decide`, axioms, unsafe or partial code,
 metaprograms and unusual options, and checks the imports. `scripts/Audit.lean` then inspects every
 compiled constant of the three libraries: no axioms, no opaque, unsafe, `extern` or `implemented_by`
-constants (the one partial constant is `Malfatti.Apex.run._unsafe_rec`, which Lean generates for the
-compiled code of a recursive function and no proof uses), `Definitions` refers only to Mathlib and to itself,
+constants (the only partial ones are called `_unsafe_rec`: Lean generates them for the compiled code of
+recursive functions, and no proof uses them), `Definitions` refers only to Mathlib and to itself,
 the root files declare nothing, and each main theorem depends only on the three standard axioms and states
 only Mathlib and `Definitions` notions.
 
@@ -141,7 +146,9 @@ only Mathlib and `Definitions` notions.
 | `Modules/CaseTree/` | four discs: contact patterns, the certificate table and its kernel check (`Four.classify`), and the reduction to the leaves |
 | `Modules/Kill/` | contact patterns of four discs that cannot occur |
 | `Modules/Leaves/` | the leaves of the case tree |
-| `Results/` | the main theorems, one file per `n` |
+| `Modules/General/` | the general method, with its own [README](Modules/General/README.md) |
+| `Results/` | the main theorems: one file per `n ≤ 4`, and `Greedy.lean` for the general method |
+| `Six.lean` | six discs, built with `lake build Six` |
 | `scripts/` | `check.py` and `Audit.lean` |
 | `generators/` | the Python programs that wrote the certificate files |
 
@@ -161,6 +168,8 @@ to be trusted; they are here so that the files can be reproduced.
 | `generators/apex/gen4042_lean.py` | `Modules/Comparison/Config/ApexCert/` | exact branch and bound in four variables, contact type 4.042 |
 | `generators/cert4012.py` | `Modules/Comparison/Config/Cert4012.lean` | Bernstein form of degree 32, contact type 4.012 |
 | `generators/casetree.py` | `Modules/CaseTree/CertTable.lean` | a leaf for every admissible contact pattern of four discs |
+| `generators/general/gen_tables.py` | `Modules/General/TableData.lean` | tables of arctan(exp x) and exp x, checked entry by entry in Lean |
+| `generators/general/gen_certs.py` | `Modules/General/Certs/` | the cell certificates of the general method, found in floating point and checked with natural numbers |
 | `generators/goldberg.py --lean` | the certificate in `Modules/Comparison/Goldberg.lean` | Handelman certificate for Goldberg's inequality |
 
 ```

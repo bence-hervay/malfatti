@@ -25,3 +25,7 @@ name = "Modules"
 # The final theorems, stated with Definitions only and proved with Modules.
 [[lean_lib]]
 name = "Results"
+
+# Six discs: the same method with many more certificates. Not a default target, build it with `lake build Six`.
+[[lean_lib]]
+name = "Six"

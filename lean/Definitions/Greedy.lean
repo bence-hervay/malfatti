@@ -16,8 +16,8 @@ allocation `m` keeps the incircle and the first `m i` further discs of every cor
 
 **Relation to the greedy packing.** The greedy algorithm places the incircle first; every later disc is the
 largest one that still fits. Up to four discs it takes only corner-chain discs, so for `n ≤ 4` its area is
-`greedyArea T n`. This is a short argument on paper and *not part of the Lean proof*, which contains no
-greedy algorithm: the only other candidates among the first four discs are gap discs next to a chain disc,
+`greedyArea T n`. In Lean this is `Statement.greedy_area` (`Results.Greedy`), a consequence of the general
+method. There is also a short argument on paper: the only other candidates among the first four discs are gap discs next to a chain disc,
 and a gap disc is larger than every chain disc still available only for shapes that violate
 `t₀ t₁ + t₁ t₂ + t₂ t₀ = 1` (with `s = 1 / t`: the gap disc next to the first chain disc of `X`, of radius
 `t_X² / (1 + t_X)²`, beats the second chain disc of `X` only if `s_X` exceeds the golden ratio, and the
@@ -54,7 +54,7 @@ def count {k : ℕ} (m : Allocation k) : Fin 3 → ℕ := fun i => m.1 i
 end Allocation
 
 /-- Area (over `π`, inradius `1`) of the best chain packing with `n - 1` corner discs. For `n ≤ 4` this is
-the area of the greedy packing (an argument on paper, see the module docstring). -/
+the area of the greedy packing (`Statement.greedy_area`). -/
 noncomputable def greedyArea (T : Triangle) : ℕ → ℝ
   | 0 => 0
   | k + 1 => Finset.univ.sup' Finset.univ_nonempty fun m : Allocation k => chainArea T m.count
