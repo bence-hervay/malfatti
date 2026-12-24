@@ -1,4 +1,4 @@
-# Malfatti problem: 4 discs in Lean
+# Malfatti problem: proving the optimality of greedy for 4-16 disks
 
 *Bence Hervay*
 
