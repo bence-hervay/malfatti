@@ -5,8 +5,9 @@
 ![The optimal packing of four discs as the triangle changes shape](media/packing.gif)
 
 Place n discs in a triangle, without overlaps, so that their total area is as large as possible.
-**For up to six discs the greedy placement is optimal in every triangle**, and this repository proves
-it in Lean.
+**For up to sixteen discs the greedy placement is optimal in every triangle**, and this repository proves
+it in Lean: for up to ten discs with Lean's kernel alone, from eleven to sixteen with compiled code
+(`native_decide`).
 
 ## Background
 
@@ -40,16 +41,17 @@ optimal for any number of circles.
 ## Results
 
 This question remained open for more than 3 circles. Now I have proved in Lean that for 4 circles the
-greedy placement is in fact always optimal. The same framework also proves 1, 2 and 3 circles. And a
-second, more general method, where the computer goes through all the cases, proves 5 and 6 circles
+greedy placement is in fact always optimal. The same framework also proves 1, 2 and 3 circles. And with
+more general methods, where the computer goes through all the cases, it is now proved for up to 16 circles
 ([More discs](#more-discs)).
 
 ```lean
-theorem greedyIsOptimal_six {n : ℕ} (hn : n ≤ 6) : GreedyIsOptimal n
+theorem greedyIsOptimal_ten {n : ℕ} (hn : n ≤ 10) : GreedyIsOptimal n
+theorem greedyIsOptimal_sixteen {n : ℕ} (hn : n ≤ 16) : GreedyIsOptimal n      -- with native_decide
 ```
 
 In words: place discs greedily in a triangle, each time a largest one that still fits. Then the first
-n ≤ 6 of them have at least as much area as any n discs in the triangle that do not overlap.
+n of them have at least as much area as any n discs in the triangle that do not overlap.
 
 ```lean
 theorem euclideanMelissen_four : EuclideanMelissen 4
@@ -67,14 +69,17 @@ four discs the greedy placement has exactly this area (`greedy_area`).
 | 2 | `melissen_two`, `euclideanMelissen_two` | Andreescu, Mushkarov and Stoyanov (2006); Andreatta, Bezdek and Boroński (2011) |
 | 3 | `melissen_three`, `euclideanMelissen_three` | Zalgaller and Los' (1994) |
 | 4 | `melissen_four`, `euclideanMelissen_four`, `isGreatest_four`, `volume_iUnion_le_four` | **new** |
-| 5, 6 | `greedyIsOptimal` (n ≤ 5), `greedyIsOptimal_six` (n ≤ 6) | [Jackn0](https://github.com/Jackn0/melissen) (n ≤ 10) and [Yuki Shimmen](https://github.com/shimmen3141/melissen-five-lean) (n = 5), both December 2026 |
+| 5 to 10 | `greedyIsOptimal` (n ≤ 5), `greedyIsOptimal_six`, `greedyIsOptimal_ten` | [Jackn0](https://github.com/Jackn0/melissen) (n ≤ 10) and [Yuki Shimmen](https://github.com/shimmen3141/melissen-five-lean) (n = 5), both December 2026 |
+| 11 to 16 | `greedyIsOptimal_sixteen`, with `native_decide` | n ≤ 13: a computer proof by [Jackn0](https://github.com/Jackn0/melissen), not in Lean and not reviewed yet; 14 to 16: **new** as far as I know |
 
 Since I made the four-disc result public, other people have built on its ideas and Lean code to prove
-that greedy is optimal for more circles (the links in the table). The method for more discs in this
-repository is a separate one, and it is the same for every n.
+that greedy is optimal for more circles (the links in the table). The methods for more discs in this
+repository are separate ones, and they are the same for every n.
 
-Every theorem is checked by Lean's kernel and depends only on Lean's three standard axioms
-(`propext`, `Classical.choice`, `Quot.sound`): no `sorry`, no `native_decide`, no new axiom.
+The theorems for up to ten discs are checked by Lean's kernel and depend only on Lean's three standard
+axioms (`propext`, `Classical.choice`, `Quot.sound`): no `sorry`, no `native_decide`, no new axiom. For
+eleven to sixteen discs the kernel would be too slow, so there the checks are run by compiled code with
+`native_decide` ([what this means](#compiled-code-for-more-than-ten-discs)).
 
 ## The parametrisation
 
@@ -229,28 +234,52 @@ and 86.53°.
 
 ## More discs
 
-The proof above goes through 20 cases one by one, which would not work for many more discs. So there is
-also a method where the computer does all of it. For each contact graph, that is, each triangulation
-counted by [OEIS A000260](https://oeis.org/A000260), one of two things happens:
+The proof above goes through 20 cases one by one, which would not work for many more discs. So there are
+also two methods where the computer does all of it. Both use the same fact: if every disc sits in a gap
+between three nodes that touch each other, one disc after the other, then all discs belong to the
+[Apollonian gasket](https://en.wikipedia.org/wiki/Apollonian_gasket) of the triangle, and greedy takes its
+largest discs. So only the other contact graphs have to be excluded.
 
-* Every disc sits in a gap between three nodes that touch each other, one disc after the other. Then
-  all discs belong to the [Apollonian gasket](https://en.wikipedia.org/wiki/Apollonian_gasket) of the
-  triangle, and greedy takes its largest discs.
-* Otherwise the computer writes a certificate that the packing has less area than some n discs of the
-  gasket. The shape space is cut into cells, in each cell the certificate has bounds for all the radii,
-  and Lean checks them.
+**Up to 6 discs: one certificate for each contact graph.** The computer writes a certificate that the
+packing has less area than some n discs of the gasket. The shape space is cut into cells, in each cell the
+certificate has bounds for all the radii, and Lean checks them. For 6 discs these are 1,102 certificates
+with 79,528 cells ([details](lean/Modules/General/README.md)).
 
 ![The five contact graphs of four discs that need a certificate, and the cells of the certificates](figures/certificate-cells.png)
 
-| n | contact graphs | with a certificate | cells |
-|---|---|---|---|
-| 3 | 13 | 1 | 40 |
-| 4 | 68 | 13 | 644 |
-| 5 | 399 | 126 | 7,878 |
-| 6 | 2530 | 1102 | 79,528 |
+**Up to 16 discs: cores.** Where the construction with the gaps gets stuck, there is a smaller piece, a
+*core*: at least three discs in the triangle, in a corner or in a gap, such that no disc sits between three
+nodes that touch each other. It is enough that greedy beats every core. There are far fewer cores than contact graphs
+([OEIS A000256](https://oeis.org/A000256): 1, 3, 12, 52, 241, 1173, … with 3, 4, 5, … discs). And the radii do not have to be
+computed exactly: discs that *overlap* wherever the discs of an optimal packing touch have at least as much
+area, so a few overlapping discs with rational coordinates are a proof for a whole cell of shapes
+([details](lean/Modules/Cores/README.md)).
 
-That this is enough is proved for every n, so for one more disc only the certificates are missing.
-[`lean/Modules/General/README.md`](lean/Modules/General/README.md) has the details.
+| n | cores | checked by | vCPU hours |
+|---|---|---|---|
+| 7 | 393 | kernel | ≈ 0.02 |
+| 8 | 1,859 | kernel | ≈ 0.08 |
+| 9 | 9,202 | kernel | ≈ 0.4 |
+| 10 | 47,184 | kernel | 1.75 |
+| 11 | 248,789 | `native_decide` | ≈ 0.07 |
+| 12 | 1,341,845 | `native_decide` | 0.26 |
+| 13 | 7,374,317 | `native_decide` | ≈ 2 |
+| 14 | 41,172,821 | `native_decide` | ≈ 11 |
+| 15 | 233,009,706 | `native_decide` | ≈ 60 |
+| 16 | 1,334,201,952 | `native_decide` | 347 |
+
+![vCPU hours for each number of discs, on a logarithmic scale](figures/proof-cost.png)
+
+The cores are those of all three regions together, and each row also covers all smaller n. The hours marked with ≈ (the open
+dots) are estimated from the times per core in the runs for 10 and 16 discs. The 347 hours were about 3.5 hours on two rented
+machines with 56 vCPUs each, for $2.30.
+
+One more disc takes 5 to 6 times as long, and compiled code is about 100 times faster than the kernel. With
+the kernel, 11 discs would still be possible (about 9 hours, and 7 GB of proofs instead of 1.3), but 16
+discs would take tens of thousands of hours.
+
+That this is enough is proved for every n, so for one more disc only the computation is missing. For all n at once
+the question is still open.
 
 ## What you need to trust
 
@@ -307,11 +336,18 @@ The proofs work with an equivalent normal form (incircle at the origin, the t's 
 equivalent. [`lean/README.md`](lean/README.md) has the details, the layout of the proof, and how to
 audit it.
 
+### Compiled code for more than ten discs
+
+`native_decide` compiles the check, runs it, and adds an axiom that says that the result was `true`. So for eleven to sixteen
+discs one also has to trust Lean's compiler, and not only its kernel. `greedyIsOptimal_sixteen` depends on
+968 such axioms: one for each of the 961 units that the computation was cut into, and 7 which say that no unit is
+missing. That the check itself is right is proved in Lean like everything else.
+
 ## Repository structure
 
 | path | contents |
 |---|---|
-| [`lean/`](lean/) | the Lean proof: `Definitions/` (what to trust), `Modules/` (the proof), `Results/` (the theorems), and the generators of its certificates |
+| [`lean/`](lean/) | the Lean proof: `Definitions/` (what to trust), `Modules/` (the proof), `Results/`, `Six.lean`, `Ten.lean`, `Sixteen.lean` (the theorems), and the generators of its certificates |
 | [`src/malfatti/`](src/malfatti/) | Python: the parametrisation, chain, gap and Malfatti discs, the greedy algorithm, contact graphs and solving them |
 | [`scripts/`](scripts/) | the figures, the maps, the animations and the sweeps |
 | [`tests/`](tests/) | tests of the Python package |
@@ -321,7 +357,7 @@ audit it.
 ## On AI usage
 
 The starting point was my numerical toolkit: the parametrisation, the contact graphs and the sweeps
-that showed where each arrangement is optimal. The Lean proof (about 31,000 lines in 166 files, and the
+that showed where each arrangement is optimal. The Lean proof (about 45,000 lines in 218 files, and the
 generated certificates for more discs) and the Python in this repository were written by AI.
 
 ## Reproducing
@@ -335,7 +371,7 @@ generated certificates for more discs) and the Python in this repository were wr
 * [uv](https://docs.astral.sh/uv/) for Python (3.11, in `.python-version`; the packages are locked in
   `uv.lock`: numpy 2.4.6, scipy 1.17.1, matplotlib 3.11.2, pillow 13.0.0).
 * ffmpeg with libx264 and libvpx-vp9, only for the animations (6.1.1 was used).
-* About 10 GB of disk for Mathlib and the build, and 4 GB of memory for the largest Lean process.
+* About 10 GB of disk for Mathlib and the build (2 GB more for ten discs), and 4 GB of memory for the largest Lean process.
 
 ### The Lean proof
 
@@ -344,12 +380,14 @@ git clone https://github.com/bence-hervay/malfatti
 cd malfatti/lean
 lake exe cache get                      # Mathlib's compiled files
 lake build                              # prints the axioms of the main theorems at the end
-lake build Six                          # six discs, about 30 minutes more
+lake build Six                          # six discs with the first method, about 30 minutes more
 python3 scripts/check.py --leanchecker  # screen the sources, audit the constants, replay every module
 ```
 
-On a virtual machine with 2 vCPUs and 7.7 GiB of memory, the build takes a bit more than half an
-hour without six discs, and replaying everything took 41 minutes (with `--six --jobs 2`).
+This does not include ten and sixteen discs, see [the end of this page](#ten-and-sixteen-discs).
+
+On a virtual machine with 2 vCPUs and 7.7 GiB of memory, the build takes about 45 minutes without
+six discs, and replaying everything about an hour (with `--six --jobs 2`).
 [`lean/README.md`](lean/README.md) has the details, and how to regenerate the certificate files from
 their generators in `lean/generators/`.
 
@@ -357,7 +395,7 @@ their generators in `lean/generators/`.
 
 ```
 uv sync
-uv run pytest                                      # 65 tests, about a minute
+uv run pytest                                      # 65 tests, a minute or two
 uv run python scripts/figures.py all               # figures/ and their numbers in data/, about 30 s
 uv run python scripts/animations.py all            # media/, about 6 minutes
 uv run python scripts/boundaries.py                # the boundaries by kind, about 1 minute
@@ -373,6 +411,38 @@ uv run python scripts/sweep_optima.py              # the same against greedy, n 
 to the best chain packing for n ≤ 4 (to 1e-15). `sweep_contact_graphs.py` (four to six minutes) solves
 every contact graph of n ≤ 4 discs on 1,711 shapes, and `sweep_optima.py` those of three to five discs
 on 1,711 shapes and of six discs on 741: the best one is always the greedy one.
+
+### Ten and sixteen discs
+
+These proofs take long to build, so the compiled files are in the
+[release](https://github.com/bence-hervay/malfatti/releases/tag/discs-16). A script fetches and unpacks them, compiles the
+last part here, and prints the axioms of the theorem:
+
+```
+cd malfatti/lean
+lake exe cache get
+python3 scripts/fetch.py 10             # up to 10 discs, kernel only: 459 MB to download, 1.4 GB unpacked
+python3 scripts/fetch.py 16             # up to 16 discs, native_decide: 0.4 MB
+```
+
+The download saves time, but one can also check it, all of it or a few random parts:
+
+```
+python3 scripts/fetch.py 10 --replay all    # every proof through the kernel again (leanchecker), about 2 CPU hours
+python3 scripts/fetch.py 10 --replay 5      # 5 random units of 99
+python3 scripts/fetch.py 16 --rerun 5       # run 5 random units of 961 again from the sources, about 20 minutes each
+```
+
+For 16 discs the files only record that the compiled checks said `true`, so there the way to check them is to run them
+again. Or build everything without the download (this can be stopped, and goes on where it was):
+
+```
+lake build Ten                          # about 2 CPU hours
+lake build Sixteen                      # about 350 CPU hours
+```
+
+The files only work with this version of Lean, and with the commit of the release or a later one with the same checker (the script
+compares it).
 
 ## Licence
 

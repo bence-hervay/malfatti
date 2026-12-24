@@ -10,12 +10,13 @@
     malfatti              Malfatti circles against the greedy packing (equilateral, and a sharp isosceles)
     density               density of the optimal packing over shape space, n = 1..4 (pixel maps)
     regions               where each greedy arrangement is optimal, n = 2..4 (pixel maps)
+    proof-cost            CPU hours for the Lean proofs with up to 16 discs, on a logarithmic scale
 
 Output (figures/)
     notation.png, shape-space.png, chains.png, chains-gap.png, packings.png, contact-graph-example.png,
     contact-graphs-n1.png .. contact-graphs-n4.png, contact-graphs-n4-shapes.png, contact-graphs-n4-all.png,
     density-n1.png .. density-n4.png, regions-n2.png .. regions-n4.png (1024 x 1024),
-    malfatti-equilateral.png, malfatti-sharp.png
+    malfatti-equilateral.png, malfatti-sharp.png, proof-cost.png
 Output (data/), also printed
     density.tsv                   largest density of the optimal packing, n = 1..4
     regions.tsv                   area fractions of the greedy arrangement types, n = 2..4
@@ -23,7 +24,8 @@ Output (data/), also printed
     contact_graphs_n4_shapes.tsv  the shapes used in contact-graphs-n4-shapes.png
 Input
     data/contact_graphs_n4.tsv, data/contact_graphs_n4_min_radius.tsv (scripts/sweep_contact_graphs.py),
-    for contact-graphs-n4-shapes.png only.
+    for contact-graphs-n4-shapes.png only;
+    data/proof_cost.tsv, for proof-cost.png only (written by hand: measured, or estimated from the measured parts).
 
 The contact types are drawn in the order of their labels (data/contact_classes.tsv). Colours, widths,
 sizes and the layout come from src/malfatti/style.py. Fixed orientation: A bottom-left, B bottom-right,
@@ -45,6 +47,8 @@ from pathlib import Path
 
 import numpy as np
 from matplotlib import colormaps
+from matplotlib import pyplot as plt
+from matplotlib.lines import Line2D
 from scipy.optimize import minimize
 
 from malfatti import draw, style
@@ -522,6 +526,44 @@ def fig_regions(out: Path, data: Path):
               ("boundary", "max_distance_over_chord", f"max_distance_px_at_{R.size}"), rows)
 
 
+def fig_proof_cost(out: Path, data: Path):
+    """proof-cost.png: vCPU hours to check all cores for n discs, by Lean's kernel and with native_decide, from
+    data/proof_cost.tsv. Filled dots are measured, open ones estimated."""
+    with open(data / "proof_cost.tsv") as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    w, h = style.COST_SIZE
+    fig = plt.figure(figsize=(w / 100, h / 100), dpi=100, facecolor=style.BACKGROUND)
+    ax = fig.add_axes((0.1, 0.11, 0.86, 0.83), facecolor=style.BACKGROUND)
+    for kind, colour in style.COST_COLOURS.items():
+        mine = [(int(r["n"]), float(r["vcpu_hours"]), r["how"]) for r in rows if r["checked_by"] == kind]
+        ax.plot([n for n, _, _ in mine], [y for _, y, _ in mine], color=colour, lw=2.8, zorder=2)
+        for n, y, how in mine:
+            ax.plot(n, y, "o", ms=13, mfc=colour if how == "measured" else style.BACKGROUND, mec=colour, mew=2.8, zorder=3)
+        n, y, _ = mine[-1]
+        ax.annotate(f"{y:.3g} h", (n, y), xytext=(-16, 4), textcoords="offset points", ha="right", va="bottom",
+                    color=style.LABEL, fontsize=19)
+    ax.set_yscale("log")
+    ax.set_ylim(3e-4, 1.5e3)
+    ax.set_xlim(4.5, 16.5)
+    ax.set_xticks(range(5, 17))
+    ax.set_yticks([10.0 ** k for k in range(-3, 4)], ["0.001", "0.01", "0.1", "1", "10", "100", "1,000"])
+    ax.minorticks_off()
+    ax.grid(axis="y", color=style.COST_GRID, lw=1)
+    ax.set_axisbelow(True)
+    ax.tick_params(colors=style.COST_AXES, labelsize=17, length=0, pad=9)
+    for side in ax.spines.values():
+        side.set_visible(False)
+    ax.set_xlabel("discs", color=style.LABEL, fontsize=19, labelpad=8)
+    ax.set_title("vCPU hours", color=style.LABEL, fontsize=19, loc="left", x=-0.085, pad=14)
+    keys = [Line2D([], [], color=c, lw=2.8, marker="o", ms=13, label=label)
+            for c, label in zip(style.COST_COLOURS.values(), ("Lean's kernel", "native_decide"))]
+    keys.append(Line2D([], [], color="none", marker="o", ms=13, mfc="none", mec=style.COST_AXES, mew=2.8, label="estimated"))
+    ax.legend(handles=keys, loc="upper left", bbox_to_anchor=(0.015, 0.99), frameon=False, labelcolor=style.LABEL,
+              fontsize=19, labelspacing=0.7, handlelength=2.2)
+    fig.savefig(out / "proof-cost.png", facecolor=style.BACKGROUND)
+    plt.close(fig)
+
+
 # --------------------------------------------------------------------------- registry
 
 FIGS = {
@@ -534,6 +576,7 @@ FIGS = {
     "malfatti": fig_malfatti,
     "density": fig_density,
     "regions": fig_regions,
+    "proof-cost": fig_proof_cost,
 }
 
 

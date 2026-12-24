@@ -12,7 +12,9 @@ The file fails (an error, so a nonzero exit) unless all of the following hold.
    constant or a quotient, is unsafe or partial, or has an `extern` or `implemented_by` attribute. The one
    tolerated exception is a compiler auxiliary `f._unsafe_rec`, which Lean generates for the compiled code of a
    definition `f` by well-founded recursion: it is not used by any proof (the kernel rejects safe constants
-   that refer to partial ones), and it is listed in the output.
+   that refer to partial ones), and it is listed in the output. The same holds for the checks of the cores
+   (`Checker.Leaf`, `Checker.Check`, `Checker.Enumerate`, `Packed.Check`), except that a definition in `Packed.Check` may
+   have another implementation in compiled code: this check is only evaluated by the kernel.
 2. **Root modules are only imports.** `Definitions.lean`, `Modules.lean` and `Results.lean` declare nothing.
 3. **`Definitions` depends only on Mathlib.** Every constant of `Definitions` refers only to constants of
    Mathlib, its dependencies, Lean's core or `Definitions` itself.
@@ -35,6 +37,9 @@ def results : List Name :=
 
 /-- The libraries of this project. -/
 def ours : List Name := [`Definitions, `Modules, `Results]
+
+/-- The checks of the cores: programs that the proofs talk about. (`Checker.Propose` only makes proposals.) -/
+def checks : List Name := [`Checker.Leaf, `Checker.Check, `Checker.Enumerate, `Packed.Check]
 
 /-- Roots of the modules that `Definitions` and the statements may use: Mathlib, its dependencies, core. -/
 def trusted : List Name :=
@@ -71,7 +76,7 @@ elab "#audit" : command => do
   for (name, ci) in env.constants.map₁.toList do
     let m := moduleOf env name
     let lib := m.getRoot
-    unless ours.contains lib do continue
+    unless ours.contains lib || checks.contains m do continue
     counts := counts.insert lib (counts.getD lib 0 + 1)
     if ours.contains m then problems := problems.push s!"{name} is declared in the root module {m}"
     if lib == `Definitions then defs := defs.push ci
@@ -85,7 +90,7 @@ elab "#audit" : command => do
         auxiliaries := auxiliaries.push name
       else
         problems := problems.push s!"{if ci.isUnsafe then "unsafe" else "partial"} {name}"
-    if (Compiler.getImplementedBy? env name).isSome then problems := problems.push s!"implemented_by {name}"
+    if (Compiler.getImplementedBy? env name).isSome && m != `Packed.Check then problems := problems.push s!"implemented_by {name}"
     if isExtern env name then problems := problems.push s!"extern {name}"
   -- 3: Definitions refers only to trusted constants and to itself
   for ci in defs do
@@ -118,7 +123,7 @@ elab "#audit" : command => do
         problems := problems.push s!"the statement of {n} refers to {c} from {moduleOf env c}"
     lines := lines.push s!"{n}: {kindOf ci} in {moduleOf env n}; axioms {axs.toList}; \
       {viaDefinitions.size} constants of Definitions in its statement"
-  let countList := ours.map fun l => s!"{l} {counts.getD l 0}"
+  let countList := (ours ++ [`Checker, `Packed]).map fun l => s!"{l} {counts.getD l 0}"
   logInfo m!"constants: {", ".intercalate countList}\n\
     compiler auxiliaries (partial, unused by proofs): {auxiliaries.toList}\n\
     {"\n".intercalate lines.toList}"

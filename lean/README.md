@@ -1,17 +1,21 @@
 # The Lean proof
 
 This directory is a Lean 4 project (Lean `v4.34.1`, Mathlib `v4.34.1`) that solves the Malfatti problem
-for one to six discs: in every triangle, no `n ≤ 6` non-overlapping discs have a larger total area than
-the first `n` discs that are placed greedily. Every proof in this directory is checked by Lean's
-kernel. There is no `sorry`, no `native_decide` and no new axiom: each main theorem depends only on
-`propext`, `Classical.choice` and `Quot.sound`.
+for up to sixteen discs: in every triangle, no `n ≤ 16` non-overlapping discs have a larger total area than
+the first `n` discs that are placed greedily. There is no `sorry`. For up to ten discs every proof is checked by Lean's
+kernel, without `native_decide` and without new axioms: each of these theorems depends only on
+`propext`, `Classical.choice` and `Quot.sound`. For eleven to sixteen discs (`Sixteen.lean`) compiled code runs the checks,
+with `native_decide`, which adds 968 axioms.
 
-There are two proofs. They share the first step: an optimal packing exists and is rigid.
+There are three proofs. They share the first step: an optimal packing exists and is rigid.
 
-* **The general method** ([`Modules/General/`](Modules/General/README.md)) proves `Statement.greedyIsOptimal` for
-  `n ≤ 5`. It is the same for every `n`: Lean lists the contact graphs and checks a generated certificate for each.
-  Six discs (`Statement.greedyIsOptimal_six` in `Six.lean`) have so many certificates that they are not part of the
-  default build: `lake build Six`.
+* **Cores** ([`Modules/Cores/`](Modules/Cores/README.md)): `Statement.greedyIsOptimal_ten` in `Ten.lean` with the kernel alone, and
+  `Statement.greedyIsOptimal_sixteen` in `Sixteen.lean` with `native_decide`. The theory is part of the default build, the
+  two theorems are not: `lake build Ten` takes about two CPU hours and `lake build Sixteen` about 350. The compiled files can be
+  fetched instead, see [below](#ten-and-sixteen-discs).
+* **One certificate for each contact graph** ([`Modules/General/`](Modules/General/README.md)) proves
+  `Statement.greedyIsOptimal` for `n ≤ 5`. Six discs (`Statement.greedyIsOptimal_six` in `Six.lean`) are not part of the
+  default build either: `lake build Six`.
 * **Case by case** for `n ≤ 4`, with polynomial inequalities. These theorems bound the area by the best corner-chain
   packing, which is the greedy packing for `n ≤ 4` (`Statement.greedy_area`):
 
@@ -82,9 +86,10 @@ cd lean
 lake exe cache get     # Mathlib's compiled files
 lake build             # one to five discs
 lake build Six         # six discs, optional
+lake build Ten         # ten discs, optional
 ```
 
-Building `Results.lean` prints the axioms of the main theorems, and `Six.lean` those of the theorem for six discs.
+Building `Results.lean` prints the axioms of the main theorems, and `Six.lean`, `Ten.lean` and `Sixteen.lean` those of the theorem in them.
 
 Measured on a virtual machine with 2 vCPUs (Intel Xeon Platinum 8581C) and 7.7 GiB of memory that other jobs
 were using at the same time. The certificates of the general method take about 3 minutes for five discs and
@@ -116,10 +121,12 @@ how much memory is free, so on a quieter machine they can be higher (see `Classi
 python3 scripts/check.py                   # build, screen the sources, audit the compiled constants
 python3 scripts/check.py --leanchecker     # also replay every module in leanchecker
 python3 scripts/check.py --six             # the same for six discs, too
+python3 scripts/check.py --ten             # the same for ten discs, too
 ```
 
 On the machine above `python3 scripts/check.py --six --leanchecker --jobs 2` passed on 23 December 2026.
-Replaying all 337 modules in `leanchecker`, two at a time, took 41 minutes. The largest is
+Replaying the 337 modules that there were then in `leanchecker`, two at a time, took 41 minutes. The modules for the cores came later and
+were replayed on 24 December 2026. The largest module is
 `Modules.CaseTree.Classify`: 78 s, with a peak of 2.6 GiB resident memory, 2.45 GiB of it private. Later,
 with the same machine otherwise idle, the same `leanchecker` call took 61 s and 64 s in two runs and peaked
 at 3.4 and 3.5 GiB resident, 2.45 and 2.44 GiB of it private, so allow about 3.5 GiB of memory for it.
@@ -130,7 +137,24 @@ compiled constant of the three libraries: no axioms, no opaque, unsafe, `extern`
 constants (the only partial ones are called `_unsafe_rec`: Lean generates them for the compiled code of
 recursive functions, and no proof uses them), `Definitions` refers only to Mathlib and to itself,
 the root files declare nothing, and each main theorem depends only on the three standard axioms and states
-only Mathlib and `Definitions` notions.
+only Mathlib and `Definitions` notions. The programs that check the cores (`Checker/`, `Packed/`) are screened and
+audited as well. In `Checker/`, which `native_decide` compiles, no definition is replaced by other compiled code.
+
+## Ten and sixteen discs
+
+```
+python3 scripts/fetch.py 10                  # up to ten discs, kernel only
+python3 scripts/fetch.py 10 --replay all     # and every proof through the kernel again, about two CPU hours
+python3 scripts/fetch.py 16                  # up to sixteen discs, native_decide
+python3 scripts/fetch.py 16 --rerun 3        # and three random units again from their sources
+```
+
+`scripts/fetch.py` downloads the compiled units (`N10/`, `N16/Units/`) from the
+[release](https://github.com/bence-hervay/malfatti/releases/tag/discs-16), compares their SHA-256, and compares the checker they
+were built with to the one here. Then it compiles the last files, which put the units together, and looks at the axioms: only
+the standard ones for ten discs, and in addition one for each use of `native_decide` for sixteen. The files stay in
+`.lake/proofs/`. `leanchecker` can replay the units for ten discs, so they do not have to be trusted. For sixteen discs this would only
+show that the axioms fit together, so there `--rerun` does the computation again.
 
 ## Layout
 
@@ -147,9 +171,12 @@ only Mathlib and `Definitions` notions.
 | `Modules/Kill/` | contact patterns of four discs that cannot occur |
 | `Modules/Leaves/` | the leaves of the case tree |
 | `Modules/General/` | the general method, with its own [README](Modules/General/README.md) |
-| `Results/` | the main theorems: one file per `n ≤ 4`, and `Greedy.lean` for the general method |
-| `Six.lean` | six discs, built with `lake build Six` |
-| `scripts/` | `check.py` and `Audit.lean` |
+| `Modules/Cores/` | the method with cores, with its own [README](Modules/Cores/README.md) |
+| `Checker/`, `Packed/` | the two programs that check the cores, for compiled code and for the kernel |
+| `Results/` | the main theorems: one file per `n ≤ 4`, and `Greedy.lean` for `n ≤ 5` |
+| `Six.lean`, `Ten.lean`, `Sixteen.lean` | six, ten and sixteen discs, not in the default build |
+| `N10/`, `N16/` | the generated units for ten and sixteen discs |
+| `scripts/` | `check.py`, `Audit.lean` and `fetch.py` |
 | `generators/` | the Python programs that wrote the certificate files |
 
 ## Certificates and their generators
@@ -170,6 +197,8 @@ to be trusted; they are here so that the files can be reproduced.
 | `generators/casetree.py` | `Modules/CaseTree/CertTable.lean` | a leaf for every admissible contact pattern of four discs |
 | `generators/general/gen_tables.py` | `Modules/General/TableData.lean` | tables of arctan(exp x) and exp x, checked entry by entry in Lean |
 | `generators/general/gen_certs.py` | `Modules/General/Certs/` | the cell certificates of the general method, found in floating point and checked with natural numbers |
+| `generators/cores/kernel.py 10` | `N10/` | which cells are cut, and a list of units; the certificates are found while Lean builds a unit |
+| `generators/cores/native.py 16` | `N16/` | a list of units of about 20 minutes each |
 | `generators/goldberg.py --lean` | the certificate in `Modules/Comparison/Goldberg.lean` | Handelman certificate for Goldberg's inequality |
 
 ```
@@ -177,9 +206,12 @@ cd lean
 uv run --with sympy python generators/check.py
 ```
 
-regenerates all of them into a temporary directory and compares them with the files here; every one is
+regenerates all of them except the units for ten and sixteen discs into a temporary directory and compares them with the files here; every one is
 reproduced byte for byte (a few minutes). The Handelman emitters start from the exact certificates in
 `generators/handelman/data/`. The linear programs that found those certificates are
 `generators/handelman/type40*_certs.py` (with `handelman.py`; they need `highspy` and `python-flint` as
 well). The stored certificates came from earlier settings of the search: rerun now, the search for `c_111`
 finds a different certificate (347 products instead of 267), which would serve equally well.
+
+`generators/cores/kernel.py 10` and `generators/cores/native.py 16` write their files in place, in a second or two. After that
+`git status` shows no change.

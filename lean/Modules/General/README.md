@@ -2,7 +2,8 @@
 
 For four discs, the first proof in this repository goes through 20 cases one by one. Here nothing is done case by case:
 for each number of discs n the computer lists all contact graphs, writes a certificate for each of them, and Lean checks
-the list and the certificates. The theorem that this is enough is proved once, for every n.
+the list and the certificates. The theorem that this is enough is proved once, for every n. For more than six discs there is a
+faster method, [`Modules/Cores/`](../Cores/README.md).
 
 ```lean
 theorem Statement.greedyIsOptimal {n : ℕ} (hn : n ≤ 5) : GreedyIsOptimal n

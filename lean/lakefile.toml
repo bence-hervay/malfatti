@@ -18,7 +18,17 @@ rev = "v4.34.1"
 [[lean_lib]]
 name = "Definitions"
 
-# The proof machinery: imports Mathlib, Definitions and other Modules.
+# Everything that is executed for the cores (`Modules/Cores`), without Mathlib: the list of the cores, the check of a core, proposals. Compiled to machine code for `native_decide`.
+[[lean_lib]]
+name = "Checker"
+precompileModules = true
+
+# The same check for the kernel, and the programs that find its certificates.
+[[lean_lib]]
+name = "Packed"
+precompileModules = true
+
+# The proof machinery: imports Mathlib, Definitions, the two checkers and other Modules.
 [[lean_lib]]
 name = "Modules"
 
@@ -29,3 +39,17 @@ name = "Results"
 # Six discs: the same method with many more certificates. Not a default target, build it with `lake build Six`.
 [[lean_lib]]
 name = "Six"
+
+# Ten discs, with the kernel alone: `lake build Ten`, about two CPU hours. `N10` has the generated certificates.
+[[lean_lib]]
+name = "Ten"
+
+[[lean_lib]]
+name = "N10"
+
+# Sixteen discs, with `native_decide`: about 350 CPU hours, or `python3 scripts/fetch.py 16`. `N16` has the generated units.
+[[lean_lib]]
+name = "Sixteen"
+
+[[lean_lib]]
+name = "N16"

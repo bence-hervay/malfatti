@@ -77,6 +77,13 @@ GRAPH_NODE_RADIUS = 24.0        # px per 1000 px
 GRAPH_EDGE_WIDTH = 6.0
 GRAPH_CORNER_EDGE_WIDTH = TRIANGLE_WIDTH
 
+# --------------------------------------------------------------------------- the plot of the CPU hours (figures/proof-cost.png)
+
+COST_COLOURS = {"kernel": DISC, "native_decide": "#FF6900"}     # apart for every kind of colour vision
+COST_GRID = "#3A3A3A"
+COST_AXES = "#B8B8B8"           # numbers on the axes
+COST_SIZE = (1200, 800)         # px
+
 # --------------------------------------------------------------------------- general layout
 
 MARGIN = 0.06                   # free border around a drawing, as a fraction of the panel
