@@ -79,7 +79,7 @@ GRAPH_CORNER_EDGE_WIDTH = TRIANGLE_WIDTH
 
 # --------------------------------------------------------------------------- 16 discs (figures/sixteen.png)
 
-SIXTEEN_COLOURS = ("#155DFC", "#E12AFB", "#FF6900", "#FFFFFF", "#00D3F2")     # one for each depth, far apart
+SIXTEEN_COLOURS = ("#1447E6", "#F542E6", "#FF6900", "#00D3F2", "#FFDF20")     # one for each depth, far apart
 SIXTEEN_LINE = 0.03             # width of a contact line, as a fraction of the radius of its disc
 SIXTEEN_POINT = 0.06            # radius of a contact point, as a fraction of the radius of the smaller disc
 SIXTEEN_TRIANGLE_WIDTH = 4.5
