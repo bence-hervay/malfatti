@@ -242,7 +242,7 @@ largest discs. So only the other contact graphs have to be excluded.
 
 <img src="figures/sixteen.png" alt="The optimal packing of 16 discs in an irregular triangle, with its contacts" width="440">
 
-The optimal packing of 16 discs in the triangle with the angles 50°, 96° and 34°, with all its contacts. There is one
+The optimal packing of 16 discs in the triangle with the angles 57°, 73° and 50°, with all its contacts. There is one
 colour for each depth: the incircle, the discs in its corners, the discs in the gaps next to those, and so on.
 
 **Up to 6 discs: one certificate for each contact graph.** The computer writes a certificate that the

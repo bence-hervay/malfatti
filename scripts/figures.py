@@ -72,7 +72,7 @@ PACKING_SHAPES = ((60, 60, 60), (90, 35, 55), (30, 40, 110), (80, 80, 20))
 """Equilateral, right, obtuse, sharp isosceles (degrees). Optimal arrangements for n = 3: 1+1+0,
 1+1+0, 1+1+0, 2+0+0; for n = 4: 1+1+1, 2+1+0, 2+1+0, 3+0+0."""
 MALFATTI_SHARP_APEX = 10.0           # degrees, at C (Eves: the ratio tends to 2 as the apex angle -> 0)
-SIXTEEN_SHAPE = (50, 96)             # alpha, beta in degrees (gamma = 34): the 17th disc is 12% smaller than the 16th
+SIXTEEN_SHAPE = (57, 73)             # alpha, beta in degrees (gamma = 50): the 17th disc is 9% smaller than the 16th
 REGIONS_N = 1000                     # area fractions: centroid rule on the N^2 triangles of the N-subdivision
 
 
