@@ -257,6 +257,8 @@ area, so a few overlapping discs with rational coordinates are a proof for a who
 
 | n | cores | checked by | vCPU hours |
 |---|---|---|---|
+| 5 | 21 | kernel | ≈ 0.001 |
+| 6 | 88 | kernel | ≈ 0.004 |
 | 7 | 393 | kernel | ≈ 0.02 |
 | 8 | 1,859 | kernel | ≈ 0.08 |
 | 9 | 9,202 | kernel | ≈ 0.4 |
@@ -270,9 +272,9 @@ area, so a few overlapping discs with rational coordinates are a proof for a who
 
 ![vCPU hours for each number of discs, on a logarithmic scale](figures/proof-cost.png)
 
-The cores are those of all three regions together, and each row also covers all smaller n. The hours marked with ≈ (the open
-dots) are estimated from the times per core in the runs for 10 and 16 discs. The 347 hours were about 3.5 hours on two rented
-machines with 56 vCPUs each, for $2.30.
+The cores in the triangle, in a corner and in a gap are counted together, and each row also covers all smaller n. The
+hours marked with ≈ (the open dots) are estimated from the times per core in the runs for 10 and 16 discs. The 347
+hours were about 3.5 hours on two rented machines with 56 vCPUs each, for $2.30.
 
 One more disc takes 5 to 6 times as long, and compiled code is about 100 times faster than the kernel. With
 the kernel, 11 discs would still be possible (about 9 hours, and 7 GB of proofs instead of 1.3), but 16

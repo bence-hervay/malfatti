@@ -43,7 +43,7 @@ theorem Statement.greedyIsOptimal_sixteen {n : ℕ} (hn : n ≤ 16) : GreedyIsOp
 | 15 | 233,009,706 | `native_decide` | ≈ 60 |
 | 16 | 1,334,201,952 | `native_decide` | 347 |
 
-The cores are those of all three regions together, and each row also covers all smaller n. The hours without ≈ are measured on
+The cores in the triangle, in a corner and in a gap are counted together, and each row also covers all smaller n. The hours without ≈ are measured on
 `c2d` machines of Google Cloud with all CPUs busy. The others are estimated from the times per core in the runs for 10 and 16
 discs. The kernel also has to compute the tables for greedy once, another 0.3 hours for ten discs.
 
