@@ -26,12 +26,9 @@ def test_shape_space_triangles_stay_apart(tmp_path):
     assert len(inside) == (N - 1) * (N - 2) // 2
 
 
-def test_discs_that_touch_have_different_colours():
-    """four_colours, for gasket.png, in a triangle without symmetry."""
-    P = F.greedy(F.Triangle.from_angles(0.9, 1.05), 400)
-    numbers = np.array(F.four_colours(P))
-    gaps = np.hypot(*(P.centres[:, None] - P.centres[None]).T)
-    touch = gaps < (P.radii[:, None] + P.radii[None]) * (1 + 1e-7)
-    np.fill_diagonal(touch, False)
-    assert touch.sum() > 1000 and set(numbers) == {0, 1, 2, 3}
-    assert not (touch & (numbers[:, None] == numbers[None])).any()
+def test_sixteen_discs_are_the_only_optimum():
+    """sixteen.png: the 17th greedy disc is clearly smaller than the 16th, and there are 3 n contacts."""
+    P = F.greedy(F.Triangle.from_angles(*np.radians(F.SIXTEEN_SHAPE)), 16)
+    assert P.info["candidates"][0].radius < 0.9 * P.radii[-1]
+    assert len(P.contacts()) == 48
+    assert set(F.draw.disc_levels(P.centres, P.radii)) == set(range(len(F.style.SIXTEEN_COLOURS)))

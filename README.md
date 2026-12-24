@@ -240,10 +240,10 @@ between three nodes that touch each other, one disc after the other, then all di
 [Apollonian gasket](https://en.wikipedia.org/wiki/Apollonian_gasket) of the triangle, and greedy takes its
 largest discs. So only the other contact graphs have to be excluded.
 
-<img src="figures/gasket.png" alt="3,000 discs placed greedily in a triangle, in four colours such that discs that touch have different colours" width="440">
+<img src="figures/sixteen.png" alt="The optimal packing of 16 discs in an irregular triangle, with its contacts" width="440">
 
-The first 3,000 discs that greedy takes in one triangle. Four colours are enough here so that discs that touch
-always have different colours.
+The optimal packing of 16 discs in the triangle with the angles 50°, 96° and 34°, with all its contacts. There is one
+colour for each depth: the incircle, the discs in its corners, the discs in the gaps next to those, and so on.
 
 **Up to 6 discs: one certificate for each contact graph.** The computer writes a certificate that the
 packing has less area than some n discs of the gasket. The shape space is cut into cells, in each cell the

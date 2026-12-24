@@ -77,13 +77,14 @@ GRAPH_NODE_RADIUS = 24.0        # px per 1000 px
 GRAPH_EDGE_WIDTH = 6.0
 GRAPH_CORNER_EDGE_WIDTH = TRIANGLE_WIDTH
 
-# --------------------------------------------------------------------------- the gasket (figures/gasket.png)
+# --------------------------------------------------------------------------- 16 discs (figures/sixteen.png)
 
-GASKET_DISCS = 3000
-GASKET_COLOURS = ("#FFDF20", "#FF2056", "#00D492", DISC)     # discs that touch have different ones; the incircle is blue
-GASKET_GAP = 0.006              # the discs are drawn smaller by this (incircle = 1), but by at most 12%
-GASKET_SIZE = 1260              # px, width and height
-GASKET_MARGIN = 0.05
+SIXTEEN_COLOURS = ("#155DFC", "#E12AFB", "#FF6900", "#FFFFFF", "#00D3F2")     # one for each depth, far apart
+SIXTEEN_LINE = 0.03             # width of a contact line, as a fraction of the radius of its disc
+SIXTEEN_POINT = 0.06            # radius of a contact point, as a fraction of the radius of the smaller disc
+SIXTEEN_TRIANGLE_WIDTH = 4.5
+SIXTEEN_SIZE = 1260             # px, width and height
+SIXTEEN_MARGIN = 0.05
 
 # --------------------------------------------------------------------------- the plot of the CPU hours (figures/proof-cost.png)
 
