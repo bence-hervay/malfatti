@@ -240,6 +240,11 @@ between three nodes that touch each other, one disc after the other, then all di
 [Apollonian gasket](https://en.wikipedia.org/wiki/Apollonian_gasket) of the triangle, and greedy takes its
 largest discs. So only the other contact graphs have to be excluded.
 
+<img src="figures/gasket.png" alt="3,000 discs placed greedily in a triangle, in four colours such that discs that touch have different colours" width="440">
+
+The first 3,000 discs that greedy takes in one triangle. Four colours are enough here so that discs that touch
+always have different colours.
+
 **Up to 6 discs: one certificate for each contact graph.** The computer writes a certificate that the
 packing has less area than some n discs of the gasket. The shape space is cut into cells, in each cell the
 certificate has bounds for all the radii, and Lean checks them. For 6 discs these are 1,102 certificates
@@ -253,7 +258,7 @@ nodes that touch each other. It is enough that greedy beats every core. There ar
 ([OEIS A000256](https://oeis.org/A000256): 1, 3, 12, 52, 241, 1173, … with 3, 4, 5, … discs). And the radii do not have to be
 computed exactly: discs that *overlap* wherever the discs of an optimal packing touch have at least as much
 area, so a few overlapping discs with rational coordinates are a proof for a whole cell of shapes
-([details](lean/Modules/Cores/README.md)).
+([details](lean/Modules/Cores/README.md), and [the whole proof written out](lean/Modules/Cores/PROOF.md)).
 
 | n | cores | checked by | vCPU hours |
 |---|---|---|---|
@@ -397,7 +402,7 @@ their generators in `lean/generators/`.
 
 ```
 uv sync
-uv run pytest                                      # 65 tests, a minute or two
+uv run pytest                                      # 66 tests, a minute or two
 uv run python scripts/figures.py all               # figures/ and their numbers in data/, about 30 s
 uv run python scripts/animations.py all            # media/, about 6 minutes
 uv run python scripts/boundaries.py                # the boundaries by kind, about 1 minute

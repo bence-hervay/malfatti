@@ -24,3 +24,14 @@ def test_shape_space_triangles_stay_apart(tmp_path):
               and rows.start <= r.start and r.stop <= rows.stop and cols.start <= c.start and c.stop <= cols.stop]
     N = F.SHAPE_SPACE_N
     assert len(inside) == (N - 1) * (N - 2) // 2
+
+
+def test_discs_that_touch_have_different_colours():
+    """four_colours, for gasket.png, in a triangle without symmetry."""
+    P = F.greedy(F.Triangle.from_angles(0.9, 1.05), 400)
+    numbers = np.array(F.four_colours(P))
+    gaps = np.hypot(*(P.centres[:, None] - P.centres[None]).T)
+    touch = gaps < (P.radii[:, None] + P.radii[None]) * (1 + 1e-7)
+    np.fill_diagonal(touch, False)
+    assert touch.sum() > 1000 and set(numbers) == {0, 1, 2, 3}
+    assert not (touch & (numbers[:, None] == numbers[None])).any()

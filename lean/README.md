@@ -171,7 +171,7 @@ show that the axioms fit together, so there `--rerun` does the computation again
 | `Modules/Kill/` | contact patterns of four discs that cannot occur |
 | `Modules/Leaves/` | the leaves of the case tree |
 | `Modules/General/` | the general method, with its own [README](Modules/General/README.md) |
-| `Modules/Cores/` | the method with cores, with its own [README](Modules/Cores/README.md) |
+| `Modules/Cores/` | the method with cores, with its own [README](Modules/Cores/README.md) and the [proof written out](Modules/Cores/PROOF.md) |
 | `Checker/`, `Packed/` | the two programs that check the cores, for compiled code and for the kernel |
 | `Results/` | the main theorems: one file per `n ≤ 4`, and `Greedy.lean` for `n ≤ 5` |
 | `Six.lean`, `Ten.lean`, `Sixteen.lean` | six, ten and sixteen discs, not in the default build |

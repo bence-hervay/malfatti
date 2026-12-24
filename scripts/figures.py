@@ -10,13 +10,14 @@
     malfatti              Malfatti circles against the greedy packing (equilateral, and a sharp isosceles)
     density               density of the optimal packing over shape space, n = 1..4 (pixel maps)
     regions               where each greedy arrangement is optimal, n = 2..4 (pixel maps)
+    gasket                the greedy packing with 3,000 discs in four colours (also the picture on the website)
     proof-cost            CPU hours for the Lean proofs with up to 16 discs, on a logarithmic scale
 
 Output (figures/)
     notation.png, shape-space.png, chains.png, chains-gap.png, packings.png, contact-graph-example.png,
     contact-graphs-n1.png .. contact-graphs-n4.png, contact-graphs-n4-shapes.png, contact-graphs-n4-all.png,
     density-n1.png .. density-n4.png, regions-n2.png .. regions-n4.png (1024 x 1024),
-    malfatti-equilateral.png, malfatti-sharp.png, proof-cost.png
+    malfatti-equilateral.png, malfatti-sharp.png, gasket.png, proof-cost.png
 Output (data/), also printed
     density.tsv                   largest density of the optimal packing, n = 1..4
     regions.tsv                   area fractions of the greedy arrangement types, n = 2..4
@@ -48,7 +49,9 @@ from pathlib import Path
 import numpy as np
 from matplotlib import colormaps
 from matplotlib import pyplot as plt
+from matplotlib.collections import EllipseCollection
 from matplotlib.lines import Line2D
+from PIL import Image
 from scipy.optimize import minimize
 
 from malfatti import draw, style
@@ -526,6 +529,44 @@ def fig_regions(out: Path, data: Path):
               ("boundary", "max_distance_over_chord", f"max_distance_px_at_{R.size}"), rows)
 
 
+def four_colours(P: Packing):
+    """A number 0..3 for every disc of a greedy packing, such that discs that touch have different numbers. The sides
+    are 0, 1, 2. A new disc touches three nodes that touch each other and gets the number that is missing there."""
+    numbers = []
+    for kind, *at in P.info["regions"]:
+        if kind == "start":
+            around = [0, 1, 2]
+        elif kind == "corner":
+            around = [*CORNER_SIDES[at[0]], numbers[at[1]]]
+        elif kind == "gap":
+            around = [at[0], numbers[at[1]], numbers[at[2]]]
+        else:
+            around = [numbers[i] for i in at]
+        numbers.append(6 - sum(around))
+    return numbers
+
+
+def fig_gasket(out: Path, data: Path):
+    """gasket.png: the greedy packing with style.GASKET_DISCS discs, in four colours such that discs that touch have
+    different ones. The triangle is isosceles and as high as it is wide, so it fills the square. The discs are drawn a
+    bit too small, to keep them apart. Drawn larger and scaled down, for the small discs."""
+    size, k = style.GASKET_SIZE, 2
+    base = math.atan(2)
+    T = Triangle.from_angles(base, base)
+    P = greedy(T, style.GASKET_DISCS)
+    centres, radii = draw.display_packing(P)
+    fig = draw.figure(k * size, k * size)
+    panel = Panel(fig, (0, 0, k * size, k * size), draw.triangle_view(T), margin=style.GASKET_MARGIN)
+    drawn = 2 * (radii - np.minimum(style.GASKET_GAP, 0.12 * radii))
+    panel.ax.add_collection(EllipseCollection(
+        drawn, drawn, np.zeros(len(drawn)), units="x", offsets=centres, offset_transform=panel.ax.transData,
+        facecolors=[style.GASKET_COLOURS[i] for i in four_colours(P)], edgecolors="none", zorder=style.Z_DISCS))
+    panel.triangle(T)
+    draw.save(fig, out / "gasket.png")
+    with Image.open(out / "gasket.png") as im:
+        im.resize((size, size), Image.LANCZOS).save(out / "gasket.png", optimize=True)
+
+
 def fig_proof_cost(out: Path, data: Path):
     """proof-cost.png: vCPU hours to check all cores for n discs, by Lean's kernel and with native_decide, from
     data/proof_cost.tsv. Filled dots are measured, open ones estimated."""
@@ -576,6 +617,7 @@ FIGS = {
     "malfatti": fig_malfatti,
     "density": fig_density,
     "regions": fig_regions,
+    "gasket": fig_gasket,
     "proof-cost": fig_proof_cost,
 }
 

@@ -77,6 +77,14 @@ GRAPH_NODE_RADIUS = 24.0        # px per 1000 px
 GRAPH_EDGE_WIDTH = 6.0
 GRAPH_CORNER_EDGE_WIDTH = TRIANGLE_WIDTH
 
+# --------------------------------------------------------------------------- the gasket (figures/gasket.png)
+
+GASKET_DISCS = 3000
+GASKET_COLOURS = ("#FFDF20", "#FF2056", "#00D492", DISC)     # discs that touch have different ones; the incircle is blue
+GASKET_GAP = 0.006              # the discs are drawn smaller by this (incircle = 1), but by at most 12%
+GASKET_SIZE = 1260              # px, width and height
+GASKET_MARGIN = 0.05
+
 # --------------------------------------------------------------------------- the plot of the CPU hours (figures/proof-cost.png)
 
 COST_COLOURS = {"kernel": DISC, "native_decide": "#FF6900"}     # apart for every kind of colour vision

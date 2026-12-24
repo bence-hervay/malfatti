@@ -11,6 +11,8 @@ theorem Statement.greedyIsOptimal_sixteen {n : ℕ} (hn : n ≤ 16) : GreedyIsOp
 
 ## The steps
 
+This is the short version, [PROOF.md](PROOF.md) has the whole proof written out.
+
 1. **Cores.** The contacts of an optimal packing form a triangulation. If a disc touches three nodes (sides or discs) that touch
    each other, it cuts the region between them into three smaller ones. If this goes on until nothing is left, all discs are in the
    Apollonian gasket, and greedy takes its largest discs. Otherwise there is a smallest region where it gets stuck. It starts with a
